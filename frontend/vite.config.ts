@@ -4,17 +4,18 @@ import standalone from "ajv/dist/standalone/index.js";
 import contract from "./src/types/contract.json" with { type: "json" };
 
 export default defineConfig(({ mode }) => {
-  const origin = loadEnv(mode, process.cwd()).VITE_PUBLIC_ORIGIN;
-  let base: string | undefined;
-  if (origin) {
+  const origin = loadEnv(mode, process.cwd()).VITE_PUBLIC_ORIGIN || "https://perigee-7t3.pages.dev";
+  const base = (() => {
     const u = new URL(origin);
     if (
       !["http:", "https:"].includes(u.protocol) ||
       u.origin !== origin.replace(/\/$/, "")
     )
       throw Error("VITE_PUBLIC_ORIGIN must be an HTTP(S) origin");
-    base = u.origin;
-  }
+    if (u.hostname === "perigee.pages.dev")
+      throw Error("VITE_PUBLIC_ORIGIN points to an unrelated Pages site; use the Perigee encounter register origin");
+    return u.origin;
+  })();
   return {
     build: { assetsDir: "assets/hashed", chunkSizeWarningLimit: 700 },
     plugins: [
@@ -35,8 +36,7 @@ export default defineConfig(({ mode }) => {
           });
         },
         transformIndexHtml() {
-          return base
-            ? [
+          return [
                 { tag: "link", attrs: { rel: "canonical", href: base + "/" } },
                 {
                   tag: "meta",
@@ -56,8 +56,7 @@ export default defineConfig(({ mode }) => {
                     content: base + "/og-preview.png",
                   },
                 },
-              ]
-            : [];
+              ];
         },
       },
     ],

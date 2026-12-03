@@ -28,6 +28,33 @@ function directory(input) {
   return url;
 }
 
+// Read the emitted tags, not the environment that was supposed to produce them.
+export async function verifySharing(app, html) {
+  const tags = [...html.matchAll(/<(link|meta)\b([^>]*)>/gi)].map(([,tag,raw]) => ({
+    tag: tag.toLowerCase(),
+    ...Object.fromEntries([...raw.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/g)].map(([,k,,v])=>[k.toLowerCase(),v])),
+  }));
+  function value(tag, attr, key, field) {
+    const found = tags.filter(t => t.tag === tag && t[attr] === key);
+    assert.equal(found.length, 1, `expected one ${key}`);
+    const url = new URL(found[0][field]);
+    assert.equal(url.origin, app.origin, `${key} origin`);
+    return url.href;
+  }
+  assert.equal(value('link','rel','canonical','href'),app.href,'canonical URL');
+  assert.equal(value('meta','property','og:url','content'),app.href,'OG URL');
+  const image = value('meta','property','og:image','content');
+  assert.equal(value('meta','name','twitter:image','content'),image,'Twitter image');
+  const res = await fetch(image,{redirect:'error',signal:deadline()});
+  assert.equal(res.status,200,'image HTTP status');
+  assert.match(res.headers.get('content-type') ?? '',/^image\/png(?:\s*;|$)/i,'image content type');
+  const b = Buffer.from(await res.arrayBuffer());
+  assert(b.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')),'PNG signature');
+  assert(b.length >= 33 && b.readUInt32BE(8) === 13 && b.toString('ascii',12,16) === 'IHDR','PNG IHDR');
+  assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[1200,630],'PNG dimensions');
+  assert(b.equals(await readFile(new URL('../frontend/public/og-preview.png',import.meta.url))),'unexpected sharing artwork');
+}
+
 export async function verifyRelease(appInput, dataInput, artifactDir) {
   const app = directory(appInput), data = directory(dataInput);
   assert.notEqual(app.origin, data.origin, 'release rehearsal requires separate origins');
@@ -82,6 +109,7 @@ export async function verifyRelease(appInput, dataInput, artifactDir) {
   const res = await fetch(app, {signal: deadline()});
   assert.equal(res.status, 200, `app HTTP ${res.status}`);
   assert.match(res.headers.get('content-type') ?? '', /text\/html/i);
+  await verifySharing(app, await res.text());
   for (const [width,height] of [[1440,900], [390,844]]) await checkBrowser({app,data,snapshot,width,height,edition:'remote'});
 }
 
