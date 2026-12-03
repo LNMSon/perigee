@@ -1,0 +1,55 @@
+.tw-map {
+  display: block;
+  width: 100%;
+  /* Keep the whole 44 CSS-pixel hit square on the SVG, even at data extrema. */
+  padding: 22px;
+  background: #0a181c;
+  border: 1px solid var(--tw-line);
+  border-radius: 0;
+}
+.tw-nearby {
+  border: 1px solid var(--tw-line);
+  margin: 0.5rem 0;
+  padding: 0.5rem;
+}
+.tw-nearby button {
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0.15rem;
+}
+.tw-reticle {
+  color: #e5ffff;
+  cursor: pointer;
+}
+.tw-reticle[aria-pressed="true"],
+.tw-reticle:hover {
+}
+.tw-reticle:focus-visible rect {
+  stroke: var(--tw-cyan);
+  stroke-width: 2;
+}
+.tw-caption {
+  padding: 0.45rem 0;
+  color: var(--tw-quiet);
+}
+.tw-legend,
+.tw-log {
+  list-style: none;
+  padding: 0;
+}
+.tw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--tw-quiet);
+  letter-spacing: 0;
+}
+.tw-legend i {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+.tw-map-panel { min-width: 0; }
+.tw-map-panel summary small { margin-inline-start: .65rem; color: var(--tw-quiet); font-weight: normal; }

@@ -1,0 +1,136 @@
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    background: #0b1f2e;
+    color: var(--white);
+  }
+}
+@media (max-width: 930px) {
+  .mast {
+    gap: 14px;
+  }
+  .mast nav button {
+    padding-inline: 9px;
+  }
+  .coverage {
+    max-width: 160px;
+    text-align: right;
+  }
+  .dossier-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .mast {
+    flex-wrap: wrap;
+    align-content: center;
+    padding-top: 8px;
+    gap: 0;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .mast nav {
+    order: 3;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .mast nav button {
+    flex: 1;
+    min-height: 46px;
+    padding: 4px;
+    font-size: 11px;
+  }
+  .actions {
+    gap: 3px;
+  }
+  .source-bar {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 7px;
+    font-size: 10px;
+  }
+  .source-tail {
+    display: none;
+  }
+  .radar-heading {
+    align-items: start;
+  }
+  .coverage {
+    max-width: 100px;
+    font-size: 10px;
+  }
+  .radar-heading p {
+    font-size: 13px;
+  }
+  .workstation {
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    padding: 14px 10px;
+  }
+  .queue {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding: 0;
+  }
+  .queue-rows {
+    max-height: 60svh;
+  }
+  .readouts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .readouts strong {
+    font-size: 12px;
+  }
+  .readouts span {
+    font-size: 9px;
+  }
+  .readouts > div {
+    padding: 7px 3px;
+  }
+  .radar-page {
+    padding-inline: 12px;
+  }
+  .radar-heading {
+    margin-bottom: 14px;
+  }
+  .dossier-grid {
+    grid-template-columns: 1fr;
+  }
+  .section-title {
+    align-items: start;
+  }
+  .dossier-grid svg {
+    max-width: 300px;
+  }
+  .queue-row,
+  .filters button,
+  .mast button {
+    min-height: 44px;
+  }
+  input,
+  select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .mast nav small {
+    display: block;
+  }
+  .coverage {
+    max-width: 83px;
+  }
+  .actions button span {
+    display: none;
+  }
+  .source-bar {
+    font-size: 9px;
+  }
+  .radar-heading h1 {
+    font-size: 29px;
+  }
+  .section-title {
+    flex-wrap: wrap;
+  }
+}

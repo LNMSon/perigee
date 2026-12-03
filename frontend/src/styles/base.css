@@ -1,0 +1,100 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  width: 100%;
+  min-height: 100svh;
+}
+button,
+a,
+summary,
+input,
+select {
+  font: inherit;
+  min-height: 44px;
+}
+button,
+summary,
+a {
+  touch-action: manipulation;
+}
+button,
+select {
+  border: 1px solid var(--rule);
+  color: inherit;
+  background: var(--panel);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button:active {
+  background: #133044;
+}
+button[aria-pressed="true"] {
+  color: var(--ice);
+  background: #092031;
+}
+input {
+  accent-color: var(--ice);
+}
+summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+a {
+  color: var(--ice);
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -2px;
+}
+::selection {
+  background: #0d6488;
+  color: white;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(32px, 4.2vw, 65px);
+  font-weight: 550;
+}
+h2 {
+  font-size: clamp(24px, 2.7vw, 39px);
+  font-weight: 550;
+}
+h3 {
+  font-size: 19px;
+}
+p {
+  color: var(--muted);
+}
+svg {
+  max-width: 100%;
+}
+b,
+strong {
+  font-weight: 600;
+}

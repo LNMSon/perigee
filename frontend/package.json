@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/contract.mjs && vite build",
     "check": "tsc --noEmit",
-    "test": "node --test scripts/radar.test.mjs && node scripts/test-triage-watchlist.mjs && python scripts/test_built_browser.py && node scripts/flight-check.mjs && node scripts/flight-check.mjs --no-webgl",
+    "test": "node --test scripts/radar.test.mjs scripts/capture-language.test.mjs ../scripts/sharing.test.mjs && node scripts/test-triage-watchlist.mjs && python scripts/test_built_browser.py && node scripts/flight-check.mjs && node scripts/flight-check.mjs --no-webgl",
     "dev": "vite"
   },
   "dependencies": {

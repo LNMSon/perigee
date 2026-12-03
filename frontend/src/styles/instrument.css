@@ -1,0 +1,17 @@
+.mast, .tour { background: var(--panel); backdrop-filter: blur(16px); }
+.source-bar { color: var(--muted); }
+.source-pill,.capture-kind { color: var(--ice); }
+.capture-kind,.tour small { font: 11px var(--mono); }
+.tour { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px clamp(12px,3vw,64px); padding:12px 16px; border:1px solid var(--rule); }
+.tour h2 { font-size:19px; }
+.tour p { max-width:75ch; font-size:14px; }
+.tour-controls { display:flex; gap:4px; }
+.tour button,.measurement-details summary { min-height:44px; }
+.tour button { min-width:44px; }
+.selected-range { color: var(--white); font-size:clamp(17px,2vw,25px); margin-top:4px; }
+.measurement-details { border-top:1px solid var(--rule); margin-top:8px; }
+.measurement-details summary { display:list-item; align-content:center; }
+.mast .actions button { min-width:44px; }
+.cad-range svg { width:100%; }
+.rs-digest { overflow-wrap:anywhere; }
+@media (max-width:800px) { .tour { flex-direction:column; align-items:flex-start; } .actions button[aria-label="Copy Share Link"] span { display:none; } .capture-kind { max-width:10em; text-align:right; } }

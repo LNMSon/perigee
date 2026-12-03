@@ -1,0 +1,91 @@
+.dossier {
+  padding-block: 28px 48px;
+}
+.section-title {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-title strong {
+  font-family: var(--mono);
+  color: var(--ice);
+}
+.dossier-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  gap: clamp(20px, 3vw, 52px);
+  padding-block: 24px;
+}
+.dossier h3 {
+  margin: 0 0 12px;
+}
+.dossier p,
+.dossier li {
+  font-size: 14px;
+}
+.dossier li {
+  color: var(--muted);
+  margin: 0.4em 0;
+}
+.dossier ul {
+  padding-left: 1.25em;
+}
+.dossier details {
+  border-top: 1px solid var(--rule);
+}
+.factor {
+  display: grid;
+  grid-template-columns: 105px 1fr 43px;
+  align-items: center;
+  text-transform: capitalize;
+  font-size: 12px;
+  gap: 8px;
+  margin: 9px 0;
+}
+.factor meter {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--ice);
+}
+.values {
+  font-size: 12px;
+}
+.values > div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.values dt {
+  color: var(--muted);
+}
+.values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.cad-range {
+  padding: clamp(25px, 6vw, 100px) 12px;
+}
+.cad-range p {
+  margin-block: 16px;
+}
+.spread {
+  font-size: 12px;
+}
+.empty {
+  padding-block: 12svh;
+}
+.alert,
+.notice {
+  padding-block: 12px;
+  color: var(--amber);
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 11px;
+  padding-block: 14px;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+}

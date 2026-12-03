@@ -1,0 +1,33 @@
+@font-face {
+  font-family: Space;
+  src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Jet;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #050811;
+  --panel: rgba(11,18,32,.78);
+  --ice: #38bdf8;
+  --mint: #38bdf8;
+  --amber: #f59e0b;
+  --red: #fb7185;
+  --white: #f0f7ff;
+  --muted: #94a3b8;
+  --rule: rgba(148,163,184,.14);
+  --mono: Jet, monospace;
+  font:
+    16px/1.5 Space,
+    sans-serif;
+  color: var(--white);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: #315064 var(--bg);
+}

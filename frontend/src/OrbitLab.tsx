@@ -4,6 +4,7 @@ import { kmText, signed, type Scale } from "./radarMath";
 import type { BundleFiles, Track } from "./types/perigee";
 
 const EXHIBIT_ID = "2024 GY3@2460401.721440488";
+const EXHIBIT_DIGEST = "0dab51c3a5b410b722325d6dcbe0d480b7a674635de728dbefc42acc258c0b9a";
 // The independent CAD nominal scalar, from the archived encounter with this exact ID.
 const GY3_CAD_KM = 5221085.895642175;
 export function OrbitLab({
@@ -19,6 +20,8 @@ export function OrbitLab({
     tracks = bundle["trajectories.json"].tracks;
   const [exhibit, setAsset] = useState<Track>(),
     [error, setError] = useState(false);
+  const [trackId, setTrackId] = useState(EXHIBIT_ID);
+  const inspected = tracks.find(t => t.id === trackId && trackId !== EXHIBIT_ID) ?? exhibit;
   useEffect(() => {
     const controller = new AbortController();
     void fetch(import.meta.env.BASE_URL + "assets/gy3_exhibit.json", {
@@ -33,7 +36,7 @@ export function OrbitLab({
         ).join("");
         if (
           digest !==
-          "0dab51c3a5b410b722325d6dcbe0d480b7a674635de728dbefc42acc258c0b9a"
+          EXHIBIT_DIGEST
         )
           throw Error("Exhibit digest mismatch");
         const t: Track = JSON.parse(
@@ -68,22 +71,12 @@ export function OrbitLab({
       <header>
         <h1>Orbit Lab</h1>
         <p>
-          Reconstruct the April 2024 flyby of 2024 GY3 from nine archived
-          Horizons positions.
+          Historical exhibit · April 2024 · 2024 GY3
         </p>
       </header>
-      {exhibit ? (
-        <RadarScene track={exhibit} scale={scale} onScale={onScale} />
-      ) : (
-        <p role="status">
-          {error
-            ? "The archived GY3 positions are unavailable."
-            : "Loading the nine archived positions…"}
-        </p>
-      )}
       {range !== undefined && (
         <section className="ol-comparison">
-          <h3>Closest sampled range vs. CAD</h3>
+          <h2>{signed(range - GY3_CAD_KM)} km <small>sample minus CAD · 2024 GY3</small></h2>
           <dl>
             <div>
               <dt>Six-hour minimum</dt>
@@ -92,10 +85,6 @@ export function OrbitLab({
             <div>
               <dt>CAD nominal</dt>
               <dd>{kmText(GY3_CAD_KM)} km</dd>
-            </div>
-            <div>
-              <dt>Sample minus CAD</dt>
-              <dd>{signed(range - GY3_CAD_KM)} km</dd>
             </div>
           </dl>
           <p>
@@ -106,13 +95,22 @@ export function OrbitLab({
           </p>
         </section>
       )}
-      <section className="ol-comparison">
-        <h3>Operational track comparisons</h3>
+      {exhibit && inspected ? <>
+        <label className="ol-picker">Inspect verified trajectory
+          <select value={inspected.id} onChange={e=>setTrackId(e.target.value)}>
+            <option value={EXHIBIT_ID}>2024 GY3 · historical exhibit</option>
+            {tracks.filter(t=>t.id!==EXHIBIT_ID).map(t=><option key={t.id} value={t.id}>{t.des} · {t.hours} h knots</option>)}
+          </select>
+        </label>
+      </> : <p role="status">{error ? "The archived GY3 positions are unavailable." : "Loading the nine archived positions…"}</p>}
+      <details className="ol-comparison rs-notes">
+        <summary>Operational track comparisons</summary>
         {snapshot.mode === "operational" ? (
           <>
             <p>
-              Minimum of the nine six-hour samples minus CAD nominal. Signs are
-              preserved, including differences that round to zero.
+              Each operational path has 49 hourly knots. This comparison uses
+              nine six-hour knots centered on the CAD epoch, unlike the historical
+              exhibit’s fixed grid. Signs are preserved, including differences that round to zero.
             </p>
             <div className="ol-scroll">
               <table>
@@ -149,7 +147,7 @@ export function OrbitLab({
             edition to compare its verified tracks.
           </p>
         )}
-      </section>
+      </details>
     </section>
   );
 }

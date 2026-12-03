@@ -109,33 +109,45 @@ try {
     }
     throw Error(await run("document.body.innerText.slice(0,1000)"));
   }
+  const disclose = async (id) => {
+    const selector = `[data-testid="${id}"]`;
+    await run(`(() => { const d=document.querySelector('${selector}'); if (!d.open) d.querySelector('summary').click(); })()`);
+    assert.equal(await run(`document.querySelector('${selector}').open`), true);
+  };
+  await send("Emulation.setDeviceMetricsOverride", {width:390, height:844, deviceScaleFactor:1, mobile:true});
   await visit(
     "triage",
     `document.querySelector('[data-testid="reference-point"]')!==null`,
   );
+  const count = (selector) => run(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
+  const shot = async (name) => {
+    if (!process.env.VIEW_PROOF) return;
+    await run("scrollTo(0,0)");
+    const image = await send("Page.captureScreenshot");
+    await writeFile(join(process.env.VIEW_PROOF, `${name}.png`), Buffer.from(image.data, "base64"));
+  };
+  await shot("triage-mobile-first");
+  assert.deepEqual(await run(`[...document.querySelectorAll('.tw-factor strong')].map(n => parseInt(n.textContent))`), [32,1,13,11,8]);
+  assert.equal(await count('[data-testid="reference-point"][opacity="0.16"]'), 594);
+  assert.equal(await count('[data-testid="reference-point"][opacity="0.85"]'), 6);
+  assert.equal(await run(`document.querySelector('[data-testid="feature-map"]').open`), false);
+  assert.equal(await run(`document.querySelector('[data-testid="priority-factor"]:last-of-type').getBoundingClientRect().bottom < innerHeight`), true);
+  await disclose("feature-map");
+  await disclose("map-legend");
+  assert.equal(await run(`document.querySelectorAll('.tw-legend li').length`), 6);
+  assert.equal(await run(`document.querySelectorAll('.tw-reticle[tabindex="0"]').length`), 1);
+  await run(`document.querySelector('.tw-reticle[tabindex="0"]').focus()`);
+  await send("Input.dispatchKeyEvent", {type:"keyDown", key:"ArrowRight", code:"ArrowRight"});
+  assert.equal(await run(`document.activeElement === document.querySelectorAll('.tw-reticle')[1]`), true);
   assert.deepEqual(
     await run(
       `['reference-point','encounter-reticle','triage-entry','priority-factor'].map(k=>document.querySelectorAll('[data-testid="'+k+'"]').length)`,
     ),
     [600, 22, 22, 5],
   );
-  await run(
-    `document.querySelectorAll('[data-testid="encounter-reticle"]')[2].focus()`,
-  );
-  await send("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    key: "Enter",
-    code: "Enter",
-  });
-  await send("Input.dispatchKeyEvent", {
-    type: "keyUp",
-    key: "Enter",
-    code: "Enter",
-  });
-  assert.equal(
-    await run(`document.activeElement.getAttribute('aria-pressed')`),
-    "true",
-  );
+  await run(`document.querySelectorAll('.tw-reticle')[2].focus()`);
+  for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", {type, key:"Enter", code:"Enter"});
+  assert.equal(await run(`document.activeElement.getAttribute('aria-pressed')`), "true");
   await run(
     `Array.from(document.querySelectorAll('[data-testid="triage-entry"]')).find(b=>b.innerText.includes('2023 XH3')).click()`,
   );
@@ -143,7 +155,7 @@ try {
     await run(
       `document.querySelector('[aria-label="Selected priority breakdown"]').innerText`,
     ),
-    /99\.39/,
+    /99\.39[\s\S]*top 0\.6%[\s\S]*not danger/i,
   );
   for (const width of [1440, 390, 320]) {
     await send("Emulation.setDeviceMetricsOverride", {
@@ -152,24 +164,14 @@ try {
       deviceScaleFactor: 1,
       mobile: width < 500,
     });
-    assert.equal(
-      await run("document.documentElement.scrollWidth <= innerWidth"),
-      true,
-      `Triage overflow at ${width}`,
-    );
+    assert.equal(await run("document.documentElement.scrollWidth <= innerWidth"), true, `Triage overflow at ${width}`);
     await send("Emulation.setTouchEmulationEnabled", {
       enabled: true,
       maxTouchPoints: 1,
     });
     const tap = async (x, y) => {
-      await send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x, y }],
-      });
-      await send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
+      await send("Input.dispatchTouchEvent", {type:"touchStart", touchPoints:[{x,y}]});
+      await send("Input.dispatchTouchEvent", {type:"touchEnd", touchPoints:[]});
     };
     let choices = 0,
       isolated = 0;
@@ -216,30 +218,21 @@ try {
     }
     assert.ok(choices > 0);
     if (width === 1440) assert.ok(isolated > 0);
-    if (process.env.VIEW_PROOF) {
-      await run("scrollTo(0,0)");
-      const shot = await send("Page.captureScreenshot");
-      await writeFile(
-        join(process.env.VIEW_PROOF, `triage-${width}.png`),
-        Buffer.from(shot.data, "base64"),
-      );
-    }
+    await shot(`triage-${width}`);
   }
   await visit(
     "watchlist",
-    `document.querySelector('[data-testid="log-replay"]')?.innerText.includes('36')`,
+    `document.querySelector('[data-testid="log-replay"]')?.textContent.includes('36')`,
   );
-  assert.equal(
-    await run(
-      `document.querySelectorAll('[data-testid="watch-match"]').length`,
-    ),
-    3,
-  );
+  assert.equal(await count('[data-testid="watch-match"]'), 3);
+  await shot("watchlist-mobile-first");
+  assert.match(await run(`document.querySelector('[data-testid="watchlist"]').innerText`), /3 matched.*no revisions in this capture/i);
+  for (const id of ["revision-log", "sentry-ranking", "revision-rules"]) {
+    assert.equal(await run(`document.querySelector('[data-testid="${id}"]').open`), false);
+    await disclose(id);
+  }
   await run(`document.querySelector('[data-testid="log-replay"]').click()`);
-  assert.equal(
-    await run(`document.querySelectorAll('[data-testid="alert-row"]').length`),
-    36,
-  );
+  assert.equal(await count('[data-testid="alert-row"]'), 36);
   assert.deepEqual(
     await run(
       `Array.from(document.querySelectorAll('[data-testid="sentry-table"] tbody tr')).map(r=>r.cells.length)`,
@@ -273,14 +266,7 @@ try {
       true,
       `Watchlist overflow at ${width}`,
     );
-    if (process.env.VIEW_PROOF) {
-      await run("scrollTo(0,0)");
-      const shot = await send("Page.captureScreenshot");
-      await writeFile(
-        join(process.env.VIEW_PROOF, `watchlist-${width}.png`),
-        Buffer.from(shot.data, "base64"),
-      );
-    }
+    await shot(`watchlist-${width}`);
   }
   await send("Network.enable");
   await send("Network.setCacheDisabled", { cacheDisabled: true });
@@ -291,12 +277,7 @@ try {
       `document.querySelectorAll('[data-testid="triage-entry"]').length===22`,
     );
     await new Promise((r) => setTimeout(r, 250));
-    assert.equal(
-      await run(
-        `document.querySelectorAll('[data-testid="reference-point"]').length`,
-      ),
-      0,
-    );
+    assert.equal(await count('[data-testid="reference-point"]'), 0);
     assert.match(
       await run("document.body.innerText"),
       /No verified display projection/,

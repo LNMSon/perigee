@@ -9,7 +9,8 @@ const n = (v: number | null | undefined, d = 0) =>
       });
 export function CadRange({ row: r }: { row: Encounter }) {
   const extent = r.max_km - r.min_km,
-    f = extent > 0 ? (r.km - r.min_km) / extent : 0.5;
+    maxRadius = Math.max(r.max_km, 384400) * 1.04,
+    x = (km: number) => 30 + 540 * km / maxRadius;
   return (
     <section className="cad-range">
       <h2>CAD distance interval</h2>
@@ -18,17 +19,17 @@ export function CadRange({ row: r }: { row: Encounter }) {
         direction and trajectory cannot be recovered.
       </p>
       <svg
-        viewBox="0 0 600 110"
-        aria-label="One-dimensional CAD bounds with nominal distance marker"
+        viewBox="0 0 600 120"
+        aria-label="Linear distances from Earth's center: GEO 42,164 km, mean lunar distance 384,400 km, and the CAD interval"
         role="img"
       >
-        <path
-          d="M30 60H570 M30 47v26m540-26v26"
-          fill="none"
-          stroke="#38BDF8"
-          strokeWidth="2"
-        />
-        <path d={`M${30 + 540 * f} 37v45`} stroke="#10B981" strokeWidth="4" />
+        <path d="M30 65H570" fill="none" stroke="#94a3b8" />
+        {[[0,"Earth"],[42164,"GEO"],[384400,"1 LD"]] .map(([km,label],i)=><g key={label} transform={`translate(${x(Number(km))} 65)`}>
+          <path d={`M0 0V${i===1?29:-18}`} stroke="#94a3b8"/>
+          <text y={i===1?44:-24} textAnchor={i===0?"start":"middle"} fill="#94a3b8">{label}</text>
+        </g>)}
+        <path d={`M${x(r.min_km)} 65H${x(r.max_km)}`} stroke="#38bdf8" strokeWidth="8"/>
+        <path d={`M${x(r.km)} 54v22`} stroke="#38bdf8" strokeWidth="3"/>
       </svg>
       <div className="spread">
         <span>Min {n(r.min_km)} km</span>
@@ -149,7 +150,7 @@ export function Dossier({
         <Size row={r} />
       </div>
       <details>
-        <summary>Source clocks and coverage</summary>
+        <summary>Source clocks, coverage &amp; digests</summary>
         <dl className="values">
           {["cad", "sentry", "sbdb", "horizons"].map((name) => {
             const s = sources.find(
@@ -163,6 +164,7 @@ export function Dossier({
                 <dd>
                   {s?.status ?? "unavailable"} ·{" "}
                   {s?.clock ?? "No retrieval clock"}
+                  {s?.sha256 && <><br />SHA-256: <code className="rs-digest">{s.sha256}</code></>}
                 </dd>
               </div>
             );
@@ -241,9 +243,7 @@ export function Register({
                   onClick={() => onSelect(r.id)}
                 >
                   <span>
-                    <i className={"tier tier-" + r.priority.tier}>
-                      T{r.priority.tier}
-                    </i>
+                    {row.id === r.id && <i className={"tier tier-" + r.priority.tier}>T{r.priority.tier}</i>}
                     <b>{r.des}</b>
                   </span>
                   <span>{n(r.ld, 3)}</span>

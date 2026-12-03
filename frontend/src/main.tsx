@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { loadEvidence, type Evidence } from "./transport";
 import { views, readRoute, routePath, type Route } from "./route";
@@ -8,6 +8,8 @@ import { Triage } from "./Triage";
 import { Watchlist } from "./Watchlist";
 import { OrbitLab } from "./OrbitLab";
 import { Mark, Icon } from "./Icon";
+import { GuidedTour, stops, type TourStep } from "./GuidedTour";
+import { captureAge, flybyDistance } from "./domain/plainLanguage";
 import "./style.css";
 const names = {
   radar: "Radar",
@@ -21,9 +23,19 @@ function App() {
     [revision, refresh] = useState(0),
     [route, setRoute] = useState(() => readRoute(location.search)),
     [notice, setNotice] = useState("");
+  const [step, setStep] = useState<TourStep | null>(null);
+  const [now, setNow] = useState(Date.now);
+  const launcher = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const timer = window.setInterval(tick, 30_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+  }, []);
   useEffect(() => {
     const back = () => {
       setNotice("");
+      setStep(null);
       setRoute(readRoute(location.search));
     };
     window.addEventListener("popstate", back);
@@ -57,7 +69,16 @@ function App() {
     setRoute(readRoute(location.search));
     setNotice("");
   }
-  const onSelect = (target: string) => navigate({ target }),
+  function tour(i: TourStep) {
+    const stop = stops[i], item = s?.encounters.find(r => r.des === stop.des);
+    navigate({ view: stop.view, target: item?.id ?? "" });
+    setStep(i);
+  }
+  function exitTour() {
+    setStep(null);
+    launcher.current?.focus();
+  }
+  const onSelect = (target: string) => { setStep(null); navigate({ target }); },
     onScale = (scale: Route["scale"]) => navigate({ scale });
   async function copy() {
     const link = new URL(routePath(active), location.origin).href;
@@ -80,21 +101,22 @@ function App() {
           <span>Perigee</span>
         </div>
         <nav aria-label="Flight control views">
-          {views.map((view, i) => (
+          {views.map((view) => (
             <button
               key={view}
-              onClick={() => navigate({ view })}
+              onClick={() => { setStep(null); navigate({ view }); }}
               aria-current={view === route.view ? "page" : undefined}
             >
-              <small>0{i + 1}</small> {names[view]}
+              {names[view]}
             </button>
           ))}
         </nav>
         <div className="actions">
+          <button ref={launcher} disabled={!edition} onClick={() => tour(0)} title="Four stops, about one minute">Guided tour</button>
           <button
             aria-label="Refresh"
             title="Refresh verified evidence"
-            onClick={() => refresh((v) => v + 1)}
+            onClick={() => { setStep(null); refresh((v) => v + 1); }}
           >
             <Icon name="refresh" />
           </button>
@@ -122,21 +144,18 @@ function App() {
         <>
           <div className="source-bar">
             <span className="source-pill">
-              {edition.source === "capture"
-                ? "Saved capture"
-                : edition.source === "remote"
-                  ? "Verified feed"
-                  : "Historical archive"}
+              {edition.source === "archive" ? "Historical archive" : edition.source === "remote" ? "Remote capture" : "Saved capture"} · verified
             </span>
             <span>
-              CAD retrieved{" "}
+              NASA/JPL CAD captured{" "}
               <time dateTime={clock ?? undefined}>
                 {clock
-                  ? clock.slice(0, 19).replace("T", " ") + " UTC"
+                  ? new Date(clock).toISOString().slice(0,19).replace("T"," ") + " UTC"
                   : "unavailable"}
               </time>
+              {" · "}{captureAge(clock, now)}
             </span>
-            <span className="source-tail">SHA-256 verified</span>
+            <span className="source-tail">SHA-256 integrity · not a live monitor</span>
           </div>
           {edition.source === "archive" && (
             <p role="alert" className="alert">
@@ -144,6 +163,8 @@ function App() {
               independently dated historical archive instead.
             </p>
           )}
+          {step !== null && s && <GuidedTour step={step} rows={s.encounters} go={tour} exit={exitTour} />}
+          {route.target && s && !s.encounters.some(r=>r.id === route.target) && <p role="status" className="notice">Linked encounter unavailable in this edition. Showing the default selection.</p>}
           {bundle &&
             s &&
             (route.view === "orbit-lab" ? (
@@ -155,7 +176,6 @@ function App() {
                     <div className="radar-heading">
                       <div>
                         <h1>Encounter radar</h1>
-                        <p>Earth-centered trajectories & close approaches</p>
                       </div>
                       <span className="coverage">
                         {s.encounters.length} encounters <i>/</i>{" "}
@@ -172,24 +192,24 @@ function App() {
                             />
                             <h2>{row.des}</h2>
                           </div>
-                          <span className={"tier tier-" + row.priority.tier}>
-                            Tier {row.priority.tier}
-                          </span>
+                          <span className="capture-kind">{track ? "Verified Horizons samples" : "CAD distance only"}</span>
                         </div>
-                        <div className="target-clock">
-                          Nominal encounter · {row.cd} TDB
-                        </div>
+                        <p className="selected-range">{flybyDistance(row.ld,row.km)}</p>
+                        <p className="target-clock">{row.ld.toFixed(3)} LD · {row.v_rel == null ? "Speed unavailable" : `${row.v_rel.toFixed(2)} km/s relative to Earth`}</p>
                         {track ? (
                           <RadarScene
-                            key={track.id}
                             track={track}
                             scale={route.scale}
+                            digest={s.sources.find(v=>v.source==="horizons" && v.target===track.id)?.sha256 ?? null}
                             onScale={onScale}
                           />
                         ) : (
                           <CadRange row={row} />
                         )}
-                        <Readout row={row} />
+                        <details className="measurement-details"><summary>Technical &amp; Verification Details</summary>
+                          <p>CAD nominal encounter: {row.cd} TDB. Lunar distance (LD) is a reference radius of 384,400 km, not distance to the Moon. Horizons samples are geocentric, J2000 ecliptic. SHA-256 verifies capture bytes, not freshness or prediction accuracy.</p>
+                          <Readout row={row} />
+                        </details>
                       </article>
                       <Register bundle={bundle} row={row} onSelect={onSelect} />
                     </div>

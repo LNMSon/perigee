@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-const root = fileURLToPath(new URL("../dist/", import.meta.url)),
+const root = process.env.PERIGEE_TEST_DIST ? resolve(process.env.PERIGEE_TEST_DIST) + "/" : fileURLToPath(new URL("../dist/", import.meta.url)),
   cap = process.env.CAPTURE_DIR;
 const types = {
   ".html": "text/html",
@@ -150,6 +150,11 @@ try {
       clickCount: 1,
     });
   };
+  async function disclose(selector) {
+    const panel = `document.querySelector(${JSON.stringify(selector)})`;
+    if (!(await js(`${panel}.open`))) await click(`${panel}.querySelector('summary')`);
+    await check(`${panel}.open`);
+  }
   await Promise.all(
     ["Page", "Runtime", "Log"].map((domain) => cmd(domain + ".enable")),
   );
@@ -233,10 +238,19 @@ try {
       await js("Number(document.querySelector('.rs-time input').value)"),
       Number(value) + 1,
     );
+    await visit("?view=orbit-lab");
+    await check("!!document.querySelector('.rs-chart circle[cx]')");
+    await click("document.querySelector('.rs-chart circle[cx]')");
+    const range = "document.querySelector('.rs-time input')";
+    assert.equal(await js(`${range}.value`), "0", "tap selects the first original six-hour knot");
+    await js("document.querySelector('.rs-stage').focus()");
+    await cmd("Input.dispatchKeyEvent", {type:"keyDown", key:"]"});
+    await check(`${range}.value==='1'`);
+    assert.match(await js("document.querySelector('.rs-data').innerText"), /06:00:00/);
     await fit(390, 844);
     assert.deepEqual(errors, []);
     console.log(
-      "Cold GPU-disabled Chromium: visible SVG and working sample step.",
+      "Cold GPU-disabled Chromium: direct SVG knot selection, keyboard and playback steps passed.",
     );
   } else {
     for (const [w, h] of [
@@ -252,9 +266,9 @@ try {
       if (w === 1440)
         assert.ok(
           await js(
-            "document.querySelector('.rs-stage').clientHeight >= innerHeight",
+            "(()=>{const r=document.querySelector('.rs-stage').getBoundingClientRect(), p=document.querySelector('.rs-time').getBoundingClientRect();return r.height>=320 && r.height<innerHeight && p.top>=r.bottom-1})()",
           ),
-          "full viewport desktop radar",
+          "desktop stage leaves room for playback directly below it",
         );
       await check(
         "document.fonts.check('16px Space') && performance.getEntriesByType('resource').some(e=>e.name.endsWith('stars.js'))",
@@ -267,9 +281,20 @@ try {
       ]) {
         await click(`document.querySelectorAll('nav button')[${i}]`);
         await check(`location.search.includes('view=${view}')`);
-        if (view === "triage")
-          await check("document.body.innerText.includes('600')");
-        if (view === "orbit-lab") await webgl();
+        if (view === "triage") {
+          assert.equal(await js("document.querySelector('.tw-map-panel').open"), w > 760);
+          await disclose(".tw-map-panel");
+          await check("document.querySelectorAll('[data-testid=reference-point]').length===600");
+        }
+        if (view === "orbit-lab") {
+          await webgl();
+          assert.ok(await js(`document.querySelector('.ol-comparison').innerText.includes('+496.581 km') &&
+            document.querySelector('.ol-comparison').getBoundingClientRect().bottom <= document.querySelector('.rs-stage').getBoundingClientRect().top`));
+          const samples = "details:has([aria-label='Source samples in TDB and Cartesian kilometers'])";
+          await disclose(samples);
+          assert.equal(await js(`document.querySelectorAll("${samples} tbody tr").length`), 9);
+          await click(`document.querySelector("${samples} > summary")`);
+        }
         await fit(w, h);
         if (w === 1440 && view !== "watchlist") await shot("desktop-" + view);
         if (view === "triage") {
@@ -301,6 +326,57 @@ try {
       tracks = JSON.parse(
         await readFile(join(root, "bundle/trajectories.json"), "utf8"),
       ).tracks;
+    const earthPosition = "document.querySelector('.rs-earth').style.cssText";
+    // The point is a fixed source knot: only camera motion moves the Earth label.
+    await sleep(600);
+    await js(`void(window.radarCanvas=${canvas})`);
+    await click(`Array.from(document.querySelectorAll('.queue-row')).find(e=>e.textContent.includes(${JSON.stringify(tracks[1].des)}))`);
+    await check(`document.querySelector('.rs-marker:not(.rs-earth)').textContent===${JSON.stringify(tracks[1].des)}`);
+    assert.ok(await js(`window.radarCanvas===${canvas}`), "selection retains the WebGL renderer");
+    const early = await js(earthPosition);
+    await check(`${earthPosition}!==${JSON.stringify(early)}`);
+    await sleep(600);
+    const settled = await js(earthPosition);
+    await sleep(150);
+    assert.equal(await js(earthPosition), settled, "camera settles on verified selection");
+    // Interrupt a verified selection fly-to with native input, not synthetic DOM events.
+    for (const [i, gesture] of ["pointer","touch","wheel"].entries()) {
+      // Start each input mode in its own document, without residual mobile scroll momentum.
+      await viewport(gesture === "touch" ? 390 : 1440, gesture === "touch" ? 844 : 900);
+      await visit("?view=orbit-lab");
+      await cmd("Emulation.resetPageScaleFactor");
+      await webgl();
+      await js(`${canvas}.scrollIntoView({block:'center',behavior:'instant'})`);
+      await sleep(600);
+      const track = tracks[i];
+      const original = await js(earthPosition);
+      await js(`(()=>{const s=document.querySelector('.ol-picker select');s.value=${JSON.stringify(track.id)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+      await check(`document.querySelector('.rs-marker:not(.rs-earth)').textContent===${JSON.stringify(track.des)} && ${earthPosition}!==${JSON.stringify(original)}`);
+      const center = await js(`(()=>{const c=${canvas}; c.scrollIntoView({block:'center',behavior:'instant'});
+        const r=c.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+        return document.elementFromPoint(x,y)===c ? {x,y} : null})()`);
+      assert.ok(center, `${gesture} must land on the current canvas`);
+      const eventType = {touch:"touchstart", pointer:"pointerdown", wheel:"wheel"}[gesture];
+      await js(`${canvas}.addEventListener(${JSON.stringify(eventType)},()=>window.flightInputDelivered=true,{once:true})`);
+      if (gesture === "touch") {
+        await cmd("Input.dispatchTouchEvent", {type:"touchStart",touchPoints:[{...center,id:1}]});
+        await cmd("Input.dispatchTouchEvent", {type:"touchEnd",touchPoints:[]});
+      } else if (gesture === "pointer") {
+        await cmd("Input.dispatchMouseEvent",{type:"mousePressed",...center,button:"left",buttons:1,clickCount:1});
+        await cmd("Input.dispatchMouseEvent",{type:"mouseReleased",...center,button:"left",clickCount:1});
+      } else {
+        await cmd("Input.dispatchMouseEvent",{type:"mouseWheel",...center,deltaX:0,deltaY:50});
+      }
+      await check("window.flightInputDelivered===true");
+      await js("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
+      const interrupted = await js(earthPosition);
+      await sleep(520);
+      assert.equal(await js(earthPosition), interrupted, `${gesture} cancels the fly-to`);
+      assert.equal(await js("document.querySelectorAll('.ol-scroll[aria-label] tbody tr').length"), track.samples.length);
+    }
+    await viewport(1440, 900);
+    await visit();
+    await webgl();
     for (const [label, expected] of [
       ["7d", snap.encounters.filter((r) => r.within_7d).length],
       ["3D", tracks.length],
@@ -338,10 +414,15 @@ try {
     const selector = (label) =>
       `Array.from(document.querySelectorAll('.radar-scene button')).find(b=>b.textContent==='${label}')`;
     const initial = await sample();
+    await disclose(".rs-settings");
     assert.equal(
       await js(`(${selector("True scale")}).getAttribute('aria-pressed')`),
       "true",
     );
+    await click(selector("Compressed"));
+    await check(`(${selector("Compressed")}).getAttribute('aria-pressed')==='true'`);
+    await click(selector("True scale"));
+    await check(`new URLSearchParams(location.search).get('scale')==='true'`);
     const selectedSample = tracks[1].samples[Number(initial)];
     for (const quantity of [
       Math.hypot(...selectedSample.xyz_km).toLocaleString("en-US", {
@@ -453,10 +534,11 @@ try {
       `const e=document.querySelector('.rs-time select');e.value='6';e.dispatchEvent(new Event('change',{bubbles:true}))`,
     );
     await click(selector("Next"));
+    await disclose(".rs-settings");
     await click(selector("GPS"));
     const instrument = `[${range}.getAttribute('aria-valuetext'),document.querySelector('.rs-data').innerText,(${selector("GPS")}).getAttribute('aria-pressed'),(${selector("True scale")}).getAttribute('aria-pressed')]`;
     const retained = await js(instrument);
-    assert.deepEqual(retained.slice(2), ["false", "true"]);
+    assert.deepEqual(retained.slice(2), ["true", "true"]);
     await cmd("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });

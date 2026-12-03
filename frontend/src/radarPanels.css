@@ -1,0 +1,196 @@
+.rs-options,
+.rs-status,
+.rs-data,
+.rs-time,
+.rs-notes {
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--rs-line);
+}
+.rs-options button {
+  background: transparent;
+}
+.rs-options i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  margin-right: 0.38rem;
+}
+.rs-options [aria-pressed="true"] i {
+  background: currentColor;
+}
+.rs-options label,
+.rs-time-label label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.rs-data dl,
+.ol-comparison dl {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr 1.25fr;
+  gap: 0.7rem 1rem;
+  margin: 0;
+}
+.rs-data dl > div,
+.ol-comparison dl > div {
+  min-width: 0;
+}
+.rs-data dt,
+.ol-comparison dt {
+  font-size: 0.74rem;
+  color: var(--rs-sub);
+  margin: 0 0 0.24rem;
+}
+.rs-data dd,
+.ol-comparison dd {
+  margin: 0;
+  font:
+    500 clamp(0.8rem, 1.2vw, 1.02rem) / 1.5 ui-monospace,
+    monospace;
+  color: var(--rs-ink);
+}
+.rs-data dl > div:first-child dd,
+.ol-comparison dl > div:last-child dd {
+  color: var(--rs-green);
+}
+.rs-data dd small,
+.rs-data dl span {
+  font:
+    400 0.72rem/1.3 ui-monospace,
+    monospace;
+  color: var(--rs-sub);
+}
+.rs-time input {
+  width: 100%;
+  margin: 0;
+  min-height: 44px;
+  accent-color: var(--rs-green);
+  cursor: pointer;
+}
+.rs-transport button:last-child {
+  margin-left: auto;
+}
+.rs-notes summary {
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--rs-sub);
+}
+.rs-notes p,
+.ol-comparison p,
+.orbit-lab > header p {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--rs-sub);
+  margin: 0.4rem 0 0.7rem;
+}
+.rs-notes a {
+  color: #92d9e8;
+}
+.orbit-lab > header {
+  margin: 0 0 1rem;
+}
+.orbit-lab > header h2 {
+  margin: 0;
+}
+.ol-comparison {
+  border-top: 1px solid var(--rs-line);
+  padding: 1rem 0;
+  margin-top: 1.25rem;
+}
+.ol-comparison h3 {
+  margin: 0 0 0.75rem;
+  color: var(--rs-ink);
+}
+.ol-comparison dl {
+  margin-bottom: 0.8rem;
+}
+.ol-scroll {
+  overflow-x: auto;
+}
+.ol-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ol-comparison :is(th, td) {
+  border-bottom: 1px solid var(--rs-line);
+  white-space: nowrap;
+  text-align: right;
+  padding: 0.6rem 0.4rem;
+  font:
+    400 0.8rem/1.35 ui-monospace,
+    monospace;
+}
+.ol-comparison th:first-child {
+  text-align: left;
+}
+.ol-comparison th {
+  color: var(--rs-sub);
+}
+.ol-comparison td:last-child {
+  color: var(--rs-green);
+}
+@media (max-width: 650px) {
+  .rs-head,
+  .rs-options,
+  .rs-time,
+  .rs-data,
+  .rs-notes {
+    padding-inline: 0.65rem;
+  }
+  .rs-head > div:first-child {
+    display: grid;
+    gap: 0;
+  }
+  .rs-head span {
+    font-size: 0.74rem;
+  }
+  .rs-stage {
+    height: clamp(300px, 44vh, 420px);
+  }
+  .rs-data dl,
+  .ol-comparison dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rs-data dl > div:last-child,
+  .ol-comparison dl > div:last-child {
+    grid-column: 1/-1;
+  }
+  .rs-data dl > div:last-child dd {
+    display: inline;
+    margin-right: 0.6rem;
+  }
+  .rs-upper,
+  .rs-stage-foot,
+  .rs-marker {
+    font-size: 0.59rem;
+  }
+  .rs-options button,
+  .rs-switch button {
+    padding: 0.35rem 0.5rem;
+  }
+  .rs-time-label {
+    font-size: 0.8rem;
+  }
+}
+.orbit-lab {
+  padding: clamp(1rem, 3vw, 2.5rem);
+  max-width: 1500px;
+  margin-inline: auto;
+}
+.orbit-lab > header h1 {
+  margin: 0;
+}
+.rs-metrology details {
+  padding-block: 0;
+}
+.rs-settings .rs-options { padding-inline:0; }
+.rs-reference { color:#90b9c6; font-size:0.6rem; }
+.ol-comparison h2 { margin:0 0 .8rem; font-size:clamp(1.45rem,3vw,2.6rem); color:var(--rs-green); }
+.ol-comparison h2 small { font-size:.85rem; color:var(--rs-sub); }
+.ol-picker { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:.65rem; }
+.ol-picker select { min-height:44px; max-width:100%; font:inherit; color:var(--rs-ink); background:#101e23; border:1px solid var(--rs-line); }
+.ol-comparison summary { min-height:44px; }
