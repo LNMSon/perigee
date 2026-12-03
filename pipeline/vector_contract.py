@@ -85,7 +85,7 @@ def verify_vectors(snapshot, trajectories):
             "receipt metadata",
         )
         u = urlsplit(s["url"] or "")
-        q = parse_qs(u.query)
+        q = parse_qs(u.query, keep_blank_values=True)
         require(
             u._replace(query="", fragment="").geturl() == RULE["endpoint"]
             and not u.fragment,
@@ -99,7 +99,7 @@ def verify_vectors(snapshot, trajectories):
             "VEC_TABLE": "2" if live else "1",
         }
         if live:
-            expected["TIME_TYPE"] = "TDB"
+            expected.update(RULE["liveQuery"])
             for key, epoch in [("START_TIME", start), ("STOP_TIME", start + 2)]:
                 vals = q.get(key, [])
                 require(
@@ -108,12 +108,20 @@ def verify_vectors(snapshot, trajectories):
                     and abs(float(vals[0][3:-1]) - epoch) <= jd_tol,
                     "receipt interval",
                 )
+                expected[key] = vals[0][1:-1]
         else:
             require(
                 t["id"] == RULE["archiveId"] and s["sha256"] == RULE["archiveReceipt"],
                 "historical identity",
             )
             expected.update(START_TIME="2024-04-01", STOP_TIME="2024-04-03")
+        # Omitted options use Horizons' geometric / ICRF defaults. If present,
+        # the only admitted values describe that same geometric J2000 product.
+        expected.update({k: v for k, v in RULE["queryDefaults"].items() if k in q})
+        require(
+            q.pop("format", None) == ["json"] and q.keys() == expected.keys(),
+            "receipt query keys/format",
+        )
         require(
             all(q.get(k) == [f"'{v}'"] for k, v in expected.items()), "receipt query"
         )

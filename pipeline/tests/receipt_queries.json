@@ -1,0 +1,12 @@
+[
+  ["VEC_CORR=%27LT%27",false],
+  ["REF_SYSTEM=%27B1950%27",false],
+  ["VEC_CORR=%27LT%2BS%27",false],
+  ["UNKNOWN_OPTION=",false],
+  ["VEC_TABLE=%272%27",false],
+  ["%43ENTER=%27500%40399%27",false],
+  ["format=json",false],
+  ["vec_corr=%27NONE%27",false],
+  ["VEC_CORR=%27NONE%27&VEC_CORR=%27NONE%27",false],
+  ["REF_SYSTEM=%27ICRF%27&VEC_CORR=%27NONE%27",true]
+]

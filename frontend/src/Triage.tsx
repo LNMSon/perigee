@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { BundleFiles, Encounter, TrainedReport } from "./types/perigee";
 import { loadMap, useAsset } from "./triageWatchlistAssets";
 import "./triage-watchlist.css";
@@ -154,6 +154,7 @@ export function Triage({
   onSelect,
 }: Props) {
   const [nearby, setNearby] = useState<Encounter[]>([]);
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
   const snap = bundle["snapshot.json"],
     report = bundle["ai_model_report.json"];
   const source = snap.sources.find((s) => s.source === "cad")?.sha256;
@@ -209,7 +210,27 @@ export function Triage({
                 viewBox="0 0 640 340"
                 role="group"
                 aria-label="Historical feature space and selectable capture reticles"
-                onClick={(event) => {
+                onPointerDown={(e) => {
+                  press.current =
+                    e.isPrimary && e.button === 0
+                      ? { id: e.pointerId, x: e.clientX, y: e.clientY }
+                      : null;
+                }}
+                onPointerCancel={() => {
+                  press.current = null;
+                }}
+                onPointerUp={(event) => {
+                  const start = press.current;
+                  press.current = null;
+                  if (
+                    !start ||
+                    start.id !== event.pointerId ||
+                    Math.hypot(
+                      event.clientX - start.x,
+                      event.clientY - start.y,
+                    ) > 8
+                  )
+                    return;
                   // Resolve a 44 CSS pixel target around the true position,
                   // not whichever SVG glyph happens to paint last.
                   const matrix = event.currentTarget.getScreenCTM();
@@ -270,6 +291,9 @@ export function Triage({
                       tabIndex={0}
                       aria-label={`Inspect ${r.des}, tier ${r.priority.tier}`}
                       aria-pressed={active}
+                      onClick={(e) => {
+                        if (e.detail === 0) onSelect(r.id);
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();

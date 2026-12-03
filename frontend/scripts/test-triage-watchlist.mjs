@@ -148,9 +148,9 @@ try {
   for (const width of [1440, 390, 320]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width,
-      height: 850,
+      height: width === 320 ? 740 : width === 390 ? 844 : 900,
       deviceScaleFactor: 1,
-      mobile: false,
+      mobile: width < 500,
     });
     assert.equal(
       await run("document.documentElement.scrollWidth <= innerWidth"),
@@ -173,26 +173,46 @@ try {
     };
     let choices = 0,
       isolated = 0;
-    for (let i = 0; i < 22; i++) {
-      const [x, y, name] = await run(
-        `(()=>{const g=document.querySelectorAll('.tw-reticle')[${i}];g.scrollIntoView({block:'center'});const p=new DOMPoint().matrixTransform(g.getScreenCTM());return [p.x,p.y,g.querySelector('title').textContent.split(' · ')[0]]})()`,
-      );
-      await tap(x, y);
-      if (await run("!!document.querySelector('.tw-nearby')")) {
-        const [x, y, w, h] = await run(
-          `(()=>{const b=[...document.querySelectorAll('.tw-nearby button')].find(b=>b.textContent===${JSON.stringify(name)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]})()`,
+    for (const [dx, dy] of width === 1440
+      ? [[0, 0]]
+      : [
+          [0, 0],
+          [21, 0],
+          [-21, 0],
+          [0, 21],
+          [0, -21],
+          [-21, -21],
+          [21, 21],
+          [-21, 21],
+          [21, -21],
+        ]) {
+      for (let i = 0; i < 22; i++) {
+        const [x, y, name] = await run(
+          `(()=>{const g=document.querySelectorAll('.tw-reticle')[${i}];g.scrollIntoView({block:'center'});const p=new DOMPoint().matrixTransform(g.getScreenCTM());return [p.x,p.y,g.querySelector('title').textContent.split(' · ')[0]]})()`,
         );
-        assert.ok(w >= 44 && h >= 44);
-        await tap(x, y);
-        choices++;
-      } else isolated++;
-      assert.equal(
-        await run(
-          `document.querySelectorAll('.tw-reticle')[${i}].getAttribute('aria-pressed')`,
-        ),
-        "true",
-        `${width}: ${name}`,
-      );
+        assert.ok(
+          await run(
+            `document.elementFromPoint(${x + dx},${y + dy})?.closest('.tw-map') != null`,
+          ),
+          `${name} outside map at ${dx},${dy}`,
+        );
+        await tap(x + dx, y + dy);
+        if (await run("!!document.querySelector('.tw-nearby')")) {
+          const [x, y, w, h] = await run(
+            `(()=>{const b=[...document.querySelectorAll('.tw-nearby button')].find(b=>b.textContent===${JSON.stringify(name)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]})()`,
+          );
+          assert.ok(w >= 44 && h >= 44);
+          await tap(x, y);
+          choices++;
+        } else isolated++;
+        assert.equal(
+          await run(
+            `document.querySelectorAll('.tw-reticle')[${i}].getAttribute('aria-pressed')`,
+          ),
+          "true",
+          `${width}: ${name}`,
+        );
+      }
     }
     assert.ok(choices > 0);
     if (width === 1440) assert.ok(isolated > 0);

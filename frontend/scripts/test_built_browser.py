@@ -152,6 +152,25 @@ def run():
 
         assert "22 encounters" in visit("this heuristic is not an impact probability")
         print("valid: 22 encounters and visible review-priority thresholds")
+        for suffix, accepted in json.loads(
+            (DIST.parents[1] / "pipeline/tests/receipt_queries.json").read_bytes()
+        ):
+
+            def query(snapshot):
+                next(s for s in snapshot["sources"] if s["source"] == "horizons")[
+                    "url"
+                ] += "&" + suffix
+
+            Server.overrides.clear()
+            corrupt("bundle", "snapshot.json", query)
+            if accepted:
+                assert "22 encounters" in visit(
+                    "this heuristic is not an impact probability"
+                )
+            else:
+                assert "134 encounters" in visit("dated historical archive instead"), (
+                    suffix
+                )
         cases = json.loads(
             (DIST.parents[1] / "pipeline/tests/vector_mutations.json").read_bytes()
         )

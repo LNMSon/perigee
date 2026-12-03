@@ -125,7 +125,7 @@ export function verifyVectors(snapshot: Snapshot, trajectories: Trajectories) {
       VEC_TABLE: live ? "2" : "1",
     };
     if (live) {
-      expected.TIME_TYPE = "TDB";
+      Object.assign(expected, rules.liveQuery);
       for (const [key, jd] of [
         ["START_TIME", start],
         ["STOP_TIME", start + 2],
@@ -137,6 +137,7 @@ export function verifyVectors(snapshot: Snapshot, trajectories: Trajectories) {
             nearJD(Number(v[0]!.slice(3, -1)), jd),
           "receipt interval",
         );
+        expected[key] = v[0]!.slice(1, -1);
       }
     } else {
       requireEvidence(
@@ -148,6 +149,12 @@ export function verifyVectors(snapshot: Snapshot, trajectories: Trajectories) {
         STOP_TIME: "2024-04-03",
       });
     }
+    for (const [key, value] of Object.entries(rules.queryDefaults))
+      if (q.has(key)) expected[key] = value;
+    requireEvidence(
+      q.get("format") === "json" && q.size === Object.keys(expected).length + 1,
+      "receipt query keys/format",
+    );
     for (const [k, value] of Object.entries(expected))
       requireEvidence(
         q.getAll(k).length === 1 && q.get(k) === `'${value}'`,

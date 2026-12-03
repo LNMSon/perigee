@@ -97,6 +97,8 @@
 .tw-map {
   display: block;
   width: 100%;
+  /* Keep the whole 44 CSS-pixel hit square on the SVG, even at data extrema. */
+  padding: 22px;
   background: #0a181c;
   border: 1px solid var(--tw-line);
   border-radius: 0;

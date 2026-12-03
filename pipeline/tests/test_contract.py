@@ -45,3 +45,28 @@ def test_nested_payload_rejected_after_rehash(tmp_path, edition, member, path, v
     save(dst / "manifest.json", m)
     with pytest.raises(ValueError, match=member + "|vector contract"):
         verify(dst, edition == "bundle")
+
+
+@pytest.mark.parametrize(
+    "suffix,accepted", load(ROOT / "pipeline/tests/receipt_queries.json")
+)
+def test_rehashed_receipt_query(tmp_path, suffix, accepted):
+    dst = tmp_path / "bundle"
+    shutil.copytree(ROOT / "frontend/public/bundle", dst)
+    path = dst / "snapshot.json"
+    snapshot = load(path)
+    next(s for s in snapshot["sources"] if s["source"] == "horizons")["url"] += (
+        "&" + suffix
+    )
+    save(path, snapshot)
+    manifest = load(dst / "manifest.json")
+    manifest["files"][path.name] = {
+        "bytes": path.stat().st_size,
+        "sha256": digest(path.read_bytes()),
+    }
+    save(dst / "manifest.json", manifest)
+    if accepted:
+        verify(dst, True)
+    else:
+        with pytest.raises(ValueError, match="receipt query"):
+            verify(dst, True)

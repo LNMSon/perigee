@@ -185,17 +185,23 @@ try {
   async function shot(name) {
     if (!cap) return;
     await mkdir(cap, { recursive: true });
-    await js(name === "desktop-radar"
-      ? "document.querySelector('.target-heading').scrollIntoView({block:'start'})"
-      : "scrollTo(0,0)");
+    await js(
+      name === "desktop-radar"
+        ? "document.querySelector('.target-heading').scrollIntoView({block:'start'})"
+        : "scrollTo(0,0)",
+    );
     await sleep(180);
     const r = await cmd("Page.captureScreenshot", { format: "png" });
-    const path=join(cap,name+".png");
-    const bytes=Buffer.from(r.data,"base64");
-    await writeFile(path,bytes);
-    if(bytes.length>=400000) execFileSync(process.env.PYTHON || "python",["-c",
-      "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGB').quantize(colors=256).save(p,optimize=True)",path]);
-    assert.ok((await readFile(path)).length<400000);
+    const path = join(cap, name + ".png");
+    const bytes = Buffer.from(r.data, "base64");
+    await writeFile(path, bytes);
+    if (bytes.length >= 400000)
+      execFileSync(process.env.PYTHON || "python", [
+        "-c",
+        "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGB').quantize(colors=256).save(p,optimize=True)",
+        path,
+      ]);
+    assert.ok((await readFile(path)).length < 400000);
     await js("scrollTo(0,0)");
   }
   const canvas = 'document.querySelector("canvas")';
@@ -367,8 +373,15 @@ try {
     assert.equal(await sample(), initial);
     const marker =
       "document.querySelector('.rs-marker:not(.rs-earth)').style.cssText";
+    await js(`${canvas}.scrollIntoView({block:'center',behavior:'instant'})`);
     const [x, y] = await js(
       `(()=>{const r=${canvas}.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`,
+    );
+    assert.ok(
+      await js(
+        `document.elementFromPoint(${x},${y})===${canvas} && document.elementFromPoint(${x + 45},${y + 20})===${canvas}`,
+      ),
+      "drag must start and finish on the visible radar canvas",
     );
     const before = await js(marker);
     await cmd("Input.dispatchMouseEvent", {
