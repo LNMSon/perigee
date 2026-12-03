@@ -17,6 +17,12 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 
 class Server(SimpleHTTPRequestHandler):
     overrides = {}
+    served = []
+
+    def end_headers(self):
+        # Each navigation is a different fixture scenario at the same URLs.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
 
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(DIST), **kw)
@@ -30,7 +36,9 @@ class Server(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(self.overrides[self.path])
+        body = self.overrides[self.path]
+        self.wfile.write(body)
+        self.served.append((self.path, hashlib.sha256(body).hexdigest()))
 
 
 def corrupt(edition, member, mutate):
@@ -119,6 +127,11 @@ def run():
         stack.callback(command, "DELETE", prefix)
 
         def visit(expected):
+            start = len(Server.served)
+            expected_responses = {
+                (path, hashlib.sha256(body).hexdigest())
+                for path, body in Server.overrides.items()
+            }
             command("POST", prefix + "/url", {"url": url})
             text = lambda: command(
                 "POST",
@@ -126,6 +139,14 @@ def run():
                 {"script": "return document.body.innerText", "args": []},
             )
             wait(lambda: expected in text())
+            if expected_responses:
+                delivered = set(Server.served[start:])
+                assert expected_responses <= delivered, (
+                    "Mutation not served during this navigation",
+                    expected_responses - delivered,
+                )
+                for path, sha in sorted(expected_responses):
+                    print(f"served {path} sha256={sha}")
             return text()
 
         assert "22 encounters" in visit("this heuristic is not an impact probability")
