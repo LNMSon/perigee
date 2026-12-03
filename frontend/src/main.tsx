@@ -197,7 +197,12 @@ function App() {
                   <Dossier row={row} sources={s.sources} />
                 </>
               ) : route.view === "triage" ? (
-                <Triage bundle={bundle} encounter={row} onSelect={onSelect} />
+                <Triage
+                  bundle={bundle}
+                  projectionVerified={edition.projectionVerified}
+                  encounter={row}
+                  onSelect={onSelect}
+                />
               ) : (
                 <Watchlist
                   bundle={bundle}

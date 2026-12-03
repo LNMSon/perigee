@@ -3,6 +3,7 @@
 import contextlib
 import hashlib
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -78,7 +79,7 @@ def run():
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         proc = subprocess.Popen(
-            ["chromedriver", f"--port={port}"],
+            [os.environ.get("CHROMEDRIVER", "chromedriver"), f"--port={port}"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -101,7 +102,7 @@ def run():
             return r.json()["value"]
 
         opts = {
-            "binary": shutil.which("chromium"),
+            "binary": shutil.which(os.environ.get("CHROMIUM_BIN", "chromium")),
             "args": [
                 "--headless",
                 "--no-sandbox",
@@ -126,13 +127,13 @@ def run():
         prefix = "/session/" + sid
         stack.callback(command, "DELETE", prefix)
 
-        def visit(expected):
+        def visit(expected, query=""):
             start = len(Server.served)
             expected_responses = {
                 (path, hashlib.sha256(body).hexdigest())
                 for path, body in Server.overrides.items()
             }
-            command("POST", prefix + "/url", {"url": url})
+            command("POST", prefix + "/url", {"url": url + query})
             text = lambda: command(
                 "POST",
                 prefix + "/execute/sync",
@@ -151,6 +152,36 @@ def run():
 
         assert "22 encounters" in visit("this heuristic is not an impact probability")
         print("valid: 22 encounters and visible review-priority thresholds")
+        cases = json.loads(
+            (DIST.parents[1] / "pipeline/tests/vector_mutations.json").read_bytes()
+        )
+        for member, path, value in cases:
+
+            def change(d):
+                keys = path.split("/")
+                for k in keys[:-1]:
+                    d = d[int(k) if isinstance(d, list) else k]
+                d[int(keys[-1]) if isinstance(d, list) else keys[-1]] = value
+
+            Server.overrides.clear()
+            corrupt("bundle", member + ".json", change)
+            assert "134 encounters" in visit("dated historical archive instead"), path
+        for member, change in [
+            ("ai_model_report", lambda d: d["labels"].reverse()),
+            ("snapshot", lambda d: d["encounters"][0].update(v_rel=51)),
+        ]:
+            Server.overrides.clear()
+            corrupt("bundle", member + ".json", change)
+            visit("No verified display projection", "?view=triage")
+            assert command(
+                "POST",
+                prefix + "/execute/sync",
+                {
+                    "script": """return [document.querySelector('main').dataset.source,document.querySelectorAll('.tw-reticle').length,document.querySelectorAll('[data-testid="triage-entry"]').length]""",
+                    "args": [],
+                },
+            ) == ["capture", 0, 22]
+        Server.overrides.clear()
         corrupt("bundle", "snapshot.json", lambda d: d["encounters"][0].pop("priority"))
         assert "134 encounters" in visit("dated historical archive instead")
         print("rehashed missing priority: verified historical fallback")

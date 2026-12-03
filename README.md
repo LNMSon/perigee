@@ -44,7 +44,7 @@ The provided Actions files are **not activated**. Default `PERIGEE_FEED_ENABLED`
 
 ### Bootstrap and rehearse (no external writes)
 
-Start in the repository root with Git, Python 3.12, Node 22.12+ (or 24 LTS), npm, Chromium and a matching `chromedriver` on `PATH`. On distributions that name the browser differently, set `CHROMIUM_BIN` to the executable. Install dependencies once:
+Start in the repository root with Git, Python 3.12, Node 22.12+ (or 24 LTS), npm, Chromium and a matching `chromedriver` on `PATH`. Set `CHROMIUM_BIN` and `CHROMEDRIVER` for nonstandard executable paths. Install dependencies once:
 
 ```sh
 python -m venv .venv && . .venv/bin/activate
@@ -111,7 +111,9 @@ npm --prefix frontend test
 node scripts/verify_local_deploy.mjs frontend/public/bundle
 ```
 
-The desktop [radar](evidence/desktop-radar.png), [triage](evidence/desktop-triage.png), [Orbit Lab](evidence/desktop-orbit-lab.png) and [mobile radar](evidence/mobile-radar.png) captures come from Chromium. Set `CAPTURE_DIR=/tmp/perigee-frames` when running `node frontend/scripts/flight-check.mjs` to reproduce them. These are viewport emulations, not tests on physical phones. The verifier checks transport and attribution to an acquisition clock, **not** that an owner has enabled a schedule or obtained new data.
+For optional screenshot capture, install Pillow (`python -m pip install Pillow`); oversized frames are palette-encoded without cropping or resizing.
+
+The desktop [radar](docs/screenshots/desktop-radar.png), [triage](docs/screenshots/desktop-triage.png), [Orbit Lab](docs/screenshots/desktop-orbit-lab.png) and [mobile radar](docs/screenshots/mobile-radar.png) captures come from Chromium. Set `CAPTURE_DIR=/tmp/perigee-frames` when running `node frontend/scripts/flight-check.mjs` to reproduce them. These are viewport emulations, not tests on physical phones. The verifier checks transport and attribution to an acquisition clock, **not** that an owner has enabled a schedule or obtained new data.
 
 Playback advances between original measured knots, not interpolated ephemerides. UTC readouts approximate TDB–TT using the annual and semiannual terms; TT–UTC is 69.184 seconds for the retained dates. Values are rounded to the nearest second; raw TDB epochs remain available. Future leap seconds require a revised conversion. Earth’s geography is a fixed illustration and the 1 LD shell is not a lunar ephemeris. The immutable local UMAP display asset pairs the original stratified reference points with projections for the two retained CAD receipts. A new feed with no matching projection still exposes its verified register and factors; it does not borrow positions from an old capture.
 

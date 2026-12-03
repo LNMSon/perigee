@@ -6,6 +6,7 @@ export interface Evidence {
   bundle: BundleFiles;
   source: Edition;
   base: string;
+  projectionVerified: boolean;
 }
 const configured = import.meta.env.VITE_LIVE_DATA_BASE_URL?.trim().replace(
   /\/+$/,
@@ -47,7 +48,16 @@ async function readEdition(
   );
   const bundle: unknown = Object.fromEntries(entries);
   assertBundle(bundle, source === "archive" ? "archive" : "bundle");
-  return { bundle, source, base };
+  // This offline projection was built from these exact snapshots and report.
+  // A different feed can still support the register, but not these coordinates.
+  const projectionVerified =
+    manifest.files["ai_model_report.json"].sha256 ===
+      "fa69ed5362ac9f1464b9082ba027c25a74aa4eb3d518d3a818e5e12be7ff0a2f" &&
+    manifest.files["snapshot.json"].sha256 ===
+      (source === "archive"
+        ? "dba04469afb3485c3863d1f2efbfc54c181c42d1484b0ddcaf1fe628bd88d68c"
+        : "3b92dd500ceac02a9d0546f0831c5e9196ff35513f8c2d888cc539b63d161888");
+  return { bundle, source, base, projectionVerified };
 }
 export async function loadEvidence(signal: AbortSignal): Promise<Evidence> {
   try {

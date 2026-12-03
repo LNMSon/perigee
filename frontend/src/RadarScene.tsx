@@ -388,6 +388,11 @@ function Instrument({ track, scale, onScale }: RadarProps) {
       </div>
       <div className="rs-time">
         <div className="rs-time-label">
+          <span>
+            {track.hours === 1
+              ? "Path: 49 hourly knots · step interval:"
+              : "Path: 9 six-hour knots"}
+          </span>
           <label htmlFor={sliderId}>
             Sample {step + 1} of {indices.length}
           </label>
@@ -403,8 +408,10 @@ function Instrument({ track, scale, onScale }: RadarProps) {
                   setSix(sparse);
                   if (sparse)
                     setIndex(
-                      six.reduce((a, b) =>
-                        Math.abs(a - index) <= Math.abs(b - index) ? a : b,
+                      six.reduce(
+                        (a, b) =>
+                          Math.abs(a - index) <= Math.abs(b - index) ? a : b,
+                        six[0] ?? index,
                       ),
                     );
                 }}

@@ -42,3 +42,8 @@ test("GY3 compares scalar ranges, does not fill unavailable velocity", () => {
   assert.equal(utc(closest.jd), "2024-04-01 05:58:51");
   assert.equal(signed(tracks[0].sample_minus_cad_km), "-0.000");
 });
+test("UTC is rounded independently of site timezone; out-of-range dates are not extrapolated", () => {
+  assert.equal(utc(tracks[0].samples[0].jd), "2026-12-03 23:15:52");
+  for (const jd of [2460310.49, 2461406.5, NaN, Infinity])
+    assert.match(utc(jd), /Unavailable/);
+});

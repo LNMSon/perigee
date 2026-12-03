@@ -5,6 +5,7 @@ from pathlib import Path
 from .config import digest, load
 from .ingest import NAMES
 from .contracts import validate
+from .vector_contract import verify_vectors
 
 
 def verify(folder, operational=False):
@@ -33,6 +34,7 @@ def verify(folder, operational=False):
         or ids != set(groups)
     ):
         raise ValueError("trajectory coverage mismatch")
+    verify_vectors(s, tracks)
     if operational and (
         s["mode"] != "operational"
         or not all(

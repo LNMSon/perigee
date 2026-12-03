@@ -31,7 +31,7 @@ const server = await createServer({
 await server.listen();
 const dir = await mkdtemp(join(tmpdir(), "perigee-views-"));
 const chrome = spawn(
-  process.env.CHROMIUM ?? "chromium",
+  process.env.CHROMIUM_BIN ?? "chromium",
   [
     "--headless",
     "--no-sandbox",
@@ -145,7 +145,7 @@ try {
     ),
     /99\.39/,
   );
-  for (const width of [1280, 390]) {
+  for (const width of [1440, 390, 320]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width,
       height: 850,
@@ -157,6 +157,45 @@ try {
       true,
       `Triage overflow at ${width}`,
     );
+    await send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 1,
+    });
+    const tap = async (x, y) => {
+      await send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      await send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    };
+    let choices = 0,
+      isolated = 0;
+    for (let i = 0; i < 22; i++) {
+      const [x, y, name] = await run(
+        `(()=>{const g=document.querySelectorAll('.tw-reticle')[${i}];g.scrollIntoView({block:'center'});const p=new DOMPoint().matrixTransform(g.getScreenCTM());return [p.x,p.y,g.querySelector('title').textContent.split(' · ')[0]]})()`,
+      );
+      await tap(x, y);
+      if (await run("!!document.querySelector('.tw-nearby')")) {
+        const [x, y, w, h] = await run(
+          `(()=>{const b=[...document.querySelectorAll('.tw-nearby button')].find(b=>b.textContent===${JSON.stringify(name)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]})()`,
+        );
+        assert.ok(w >= 44 && h >= 44);
+        await tap(x, y);
+        choices++;
+      } else isolated++;
+      assert.equal(
+        await run(
+          `document.querySelectorAll('.tw-reticle')[${i}].getAttribute('aria-pressed')`,
+        ),
+        "true",
+        `${width}: ${name}`,
+      );
+    }
+    assert.ok(choices > 0);
+    if (width === 1440) assert.ok(isolated > 0);
     if (process.env.VIEW_PROOF) {
       await run("scrollTo(0,0)");
       const shot = await send("Page.captureScreenshot");
@@ -244,12 +283,12 @@ try {
     );
   }
   console.log(
-    "Chromium: 600 references, 22 selectable reticles/register entries, five factors, 36 historical revisions, three linked matches, 25 complete rows with nulls; keyboard selection and desktop/mobile widths passed.",
+    "Chromium: 600 references; all 22 reticles selected by direct taps including overlap choices at 1440, 390 and 320; keyboard selection, five factors, 36 replay changes and Top 25 verified.",
   );
 } finally {
   socket?.close();
   chrome.kill();
   await exited;
   await server.close();
-  await rm(dir, { recursive: true, force: true });
+  await rm(dir, { recursive: true, force: true, maxRetries: 3 });
 }

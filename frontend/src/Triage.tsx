@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { BundleFiles, Encounter, TrainedReport } from "./types/perigee";
 import { loadMap, useAsset } from "./triageWatchlistAssets";
 import "./triage-watchlist.css";
 
 type Props = {
   bundle: BundleFiles;
+  projectionVerified: boolean;
   encounter: Encounter;
   onSelect: (id: string) => void;
 };
@@ -146,13 +147,20 @@ function ModelReport({ r }: { r: TrainedReport }) {
     </section>
   );
 }
-export function Triage({ bundle, encounter, onSelect }: Props) {
+export function Triage({
+  bundle,
+  projectionVerified,
+  encounter,
+  onSelect,
+}: Props) {
+  const [nearby, setNearby] = useState<Encounter[]>([]);
   const snap = bundle["snapshot.json"],
     report = bundle["ai_model_report.json"];
   const source = snap.sources.find((s) => s.source === "cad")?.sha256;
   const asset = useAsset(loadMap);
   const projections =
     asset &&
+    projectionVerified &&
     report.status === "trained" &&
     report.scoring.sha256 === asset.model &&
     source
@@ -201,6 +209,22 @@ export function Triage({ bundle, encounter, onSelect }: Props) {
                 viewBox="0 0 640 340"
                 role="group"
                 aria-label="Historical feature space and selectable capture reticles"
+                onClick={(event) => {
+                  // Resolve a 44 CSS pixel target around the true position,
+                  // not whichever SVG glyph happens to paint last.
+                  const matrix = event.currentTarget.getScreenCTM();
+                  if (!matrix) return;
+                  const hits = plotted.filter((r) => {
+                    const [x, y] = position(projections[r.id]!);
+                    const p = new DOMPoint(x, y).matrixTransform(matrix);
+                    return (
+                      Math.abs(p.x - event.clientX) <= 22 &&
+                      Math.abs(p.y - event.clientY) <= 22
+                    );
+                  });
+                  setNearby(hits.length > 1 ? hits : []);
+                  if (hits.length === 1) onSelect(hits[0]!.id);
+                }}
               >
                 <defs>
                   <pattern
@@ -246,7 +270,6 @@ export function Triage({ bundle, encounter, onSelect }: Props) {
                       tabIndex={0}
                       aria-label={`Inspect ${r.des}, tier ${r.priority.tier}`}
                       aria-pressed={active}
-                      onClick={() => onSelect(r.id)}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
@@ -275,6 +298,22 @@ export function Triage({ bundle, encounter, onSelect }: Props) {
                   );
                 })}
               </svg>
+              {nearby.length > 1 && (
+                <fieldset className="tw-nearby">
+                  <legend>Choose an encounter at this position</legend>
+                  {nearby.map((r) => (
+                    <button
+                      key={r.id}
+                      onClick={() => {
+                        onSelect(r.id);
+                        setNearby([]);
+                      }}
+                    >
+                      {r.des}
+                    </button>
+                  ))}
+                </fieldset>
+              )}
               <div className="tw-caption">
                 {asset.references.length} historical references ·{" "}
                 {plotted.length} capture reticles · arbitrary axes

@@ -18,6 +18,10 @@ from pipeline.publish import verify
         ("bundle", "risk_history", "baselines/sentry/rows/0/ip", []),
         ("bundle", "risk_alerts", "history", [{"id": "absent-fields"}]),
         ("bundle", "ai_model_report", "coverage/log10_ld", None),
+        *(
+            ("bundle", *case)
+            for case in load(ROOT / "pipeline/tests/vector_mutations.json")
+        ),
     ],
 )
 def test_nested_payload_rejected_after_rehash(tmp_path, edition, member, path, value):
@@ -30,7 +34,8 @@ def test_nested_payload_rejected_after_rehash(tmp_path, edition, member, path, v
     *keys, key = path.split("/")
     for k in keys:
         parent = parent[int(k) if isinstance(parent, list) else k]
-    if value is None:
+    key = int(key) if isinstance(parent, list) else key
+    if value is None and path != "tracks/0/samples/0/velocity_km_s":
         del parent[key]
     else:
         parent[key] = value
@@ -38,5 +43,5 @@ def test_nested_payload_rejected_after_rehash(tmp_path, edition, member, path, v
     m = load(dst / "manifest.json")
     m["files"][name] = {"bytes": p.stat().st_size, "sha256": digest(p.read_bytes())}
     save(dst / "manifest.json", m)
-    with pytest.raises(ValueError, match=member):
+    with pytest.raises(ValueError, match=member + "|vector contract"):
         verify(dst, edition == "bundle")

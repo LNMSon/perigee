@@ -108,6 +108,11 @@
   );
   overflow: hidden;
 }
+@media (min-width: 651px) {
+  .radar-page .rs-stage {
+    min-height: 100svh;
+  }
+}
 .rs-stage canvas,
 .rs-chart {
   display: block;
@@ -218,7 +223,7 @@
 .ol-comparison dd {
   margin: 0;
   font:
-    500 clamp(0.8rem, 1.2vw, 1.02rem)/1.5 ui-monospace,
+    500 clamp(0.8rem, 1.2vw, 1.02rem) / 1.5 ui-monospace,
     monospace;
   color: var(--rs-ink);
 }

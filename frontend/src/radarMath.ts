@@ -32,6 +32,9 @@ export const signed = (x: number) =>
 // The 2024–2026 exhibits are after the 2017 leap second (TT−UTC = 69.184 s).
 // TDB−TT periodic correction; report rounded seconds rather than false sub-second precision.
 export function utc(jd: number): string {
+  // The retained leap-second offset is certified here only for 2024–2026.
+  if (!(jd >= 2460310.5 && jd < 2461406.5))
+    return "Unavailable outside retained time range";
   const g = ((357.53 + 0.9856003 * (jd - 2451545)) * Math.PI) / 180;
   const delta = 69.184 + 0.001658 * Math.sin(g) + 0.000014 * Math.sin(2 * g);
   return new Date(Math.round((jd - 2440587.5) * 86400 - delta) * 1000)

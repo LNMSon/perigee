@@ -1,5 +1,5 @@
 // Loopback-only gesture, route, fallback and capture checks. Node 22+, Chromium.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, extname, resolve } from "node:path";
@@ -185,10 +185,18 @@ try {
   async function shot(name) {
     if (!cap) return;
     await mkdir(cap, { recursive: true });
-    await js("scrollTo(0,0)");
+    await js(name === "desktop-radar"
+      ? "document.querySelector('.target-heading').scrollIntoView({block:'start'})"
+      : "scrollTo(0,0)");
     await sleep(180);
     const r = await cmd("Page.captureScreenshot", { format: "png" });
-    await writeFile(join(cap, name + ".png"), Buffer.from(r.data, "base64"));
+    const path=join(cap,name+".png");
+    const bytes=Buffer.from(r.data,"base64");
+    await writeFile(path,bytes);
+    if(bytes.length>=400000) execFileSync(process.env.PYTHON || "python",["-c",
+      "from PIL import Image; import sys; p=sys.argv[1]; Image.open(p).convert('RGB').quantize(colors=256).save(p,optimize=True)",path]);
+    assert.ok((await readFile(path)).length<400000);
+    await js("scrollTo(0,0)");
   }
   const canvas = 'document.querySelector("canvas")';
   const webgl = async () => {
@@ -235,6 +243,13 @@ try {
       assert.equal(await js("location.search"), "");
       console.log(w, h, await webgl());
       await fit(w, h);
+      if (w === 1440)
+        assert.ok(
+          await js(
+            "document.querySelector('.rs-stage').clientHeight >= innerHeight",
+          ),
+          "full viewport desktop radar",
+        );
       await check(
         "document.fonts.check('16px Space') && performance.getEntriesByType('resource').some(e=>e.name.endsWith('stars.js'))",
       );
@@ -421,13 +436,27 @@ try {
       await js("document.querySelector('.target-heading h2').textContent"),
       tracks[1].des,
     );
+    await js(
+      `const e=document.querySelector('.rs-time select');e.value='6';e.dispatchEvent(new Event('change',{bubbles:true}))`,
+    );
+    await click(selector("Next"));
+    await click(selector("GPS"));
+    const instrument = `[${range}.getAttribute('aria-valuetext'),document.querySelector('.rs-data').innerText,(${selector("GPS")}).getAttribute('aria-pressed'),(${selector("True scale")}).getAttribute('aria-pressed')]`;
+    const retained = await js(instrument);
+    assert.deepEqual(retained.slice(2), ["false", "true"]);
     await cmd("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-reduced-motion", value: "reduce" }],
     });
     await check(
       `${canvas}===null && document.querySelector('.rs-chart')!=null`,
     );
-    assert.equal(await sample(), initial);
+    assert.deepEqual(await js(instrument), retained);
+    assert.equal(
+      await js(
+        `document.querySelectorAll('.rs-chart circle[r="1.9"],.rs-chart circle[r="0.6"]').length`,
+      ),
+      49,
+    );
     await cmd("Emulation.setEmulatedMedia", { features: [] });
     await webgl();
     await js(
@@ -436,7 +465,7 @@ try {
     await check(
       `${canvas}===null && document.querySelector('.rs-chart')!=null`,
     );
-    assert.equal(await sample(), initial);
+    assert.deepEqual(await js(instrument), retained);
     assert.equal(
       await js("document.querySelector('.target-heading h2').textContent"),
       tracks[1].des,

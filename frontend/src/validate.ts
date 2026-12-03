@@ -1,6 +1,7 @@
 import { hasShape, isManifest } from "virtual:wire-validators";
 export { isManifest };
 import type { BundleFiles } from "./types/perigee";
+import { verifyVectors } from "./vectorContract";
 
 export function assertBundle(
   data: unknown,
@@ -23,6 +24,7 @@ export function assertBundle(
     [...ids].some((id) => !covered.has(id))
   )
     throw Error("Trajectory coverage mismatch");
+  verifyVectors(snapshot, data["trajectories.json"]);
   if (
     snapshot.mode === "operational" &&
     (snapshot.sources.some((s) => s.status !== "verified") ||

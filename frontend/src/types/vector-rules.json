@@ -1,0 +1,12 @@
+{
+  "frame": "J2000 ecliptic, Earth body center",
+  "endpoint": "https://ssd.jpl.nasa.gov/api/horizons.api",
+  "query": {"CENTER":"500@399","REF_PLANE":"ECLIPTIC","OUT_UNITS":"KM-S","EPHEM_TYPE":"VECTORS","CSV_FORMAT":"YES"},
+  "jdToleranceDays": 1e-7,
+  "rangeToleranceKm": 1e-6,
+  "auKm": 149597870.7,
+  "ldKm": 384400,
+  "archiveId": "2024 GY3@2460401.721440488",
+  "archiveStart": 2460401.5,
+  "archiveReceipt": "72a076e6e7d758b79e41f98e030c1715f3b758e5e5a63529e99de21d20c2831a"
+}
