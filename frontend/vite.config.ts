@@ -1,3 +1,65 @@
-import { defineConfig } from "vite";
-import tailwind from "@tailwindcss/vite";
-export default defineConfig({ plugins: [tailwind()] });
+import { defineConfig, loadEnv } from "vite";
+import Ajv from "ajv";
+import standalone from "ajv/dist/standalone/index.js";
+import contract from "./src/types/contract.json" with { type: "json" };
+
+export default defineConfig(({ mode }) => {
+  const origin = loadEnv(mode, process.cwd()).VITE_PUBLIC_ORIGIN;
+  let base: string | undefined;
+  if (origin) {
+    const u = new URL(origin);
+    if (
+      !["http:", "https:"].includes(u.protocol) ||
+      u.origin !== origin.replace(/\/$/, "")
+    )
+      throw Error("VITE_PUBLIC_ORIGIN must be an HTTP(S) origin");
+    base = u.origin;
+  }
+  return {
+    build: { assetsDir: "assets/hashed", chunkSizeWarningLimit: 700 },
+    plugins: [
+      {
+        name: "verified-wire",
+        resolveId(id) {
+          if (id === "virtual:wire-validators") return "\0" + id;
+        },
+        load(id) {
+          if (id !== "\0virtual:wire-validators") return;
+          const compiler = new Ajv({ code: { source: true, esm: true } });
+          compiler
+            .addSchema(contract.Manifest, "Manifest")
+            .addSchema(contract.BundleFiles, "BundleFiles");
+          return standalone(compiler, {
+            isManifest: "Manifest",
+            hasShape: "BundleFiles",
+          });
+        },
+        transformIndexHtml() {
+          return base
+            ? [
+                { tag: "link", attrs: { rel: "canonical", href: base + "/" } },
+                {
+                  tag: "meta",
+                  attrs: { property: "og:url", content: base + "/" },
+                },
+                {
+                  tag: "meta",
+                  attrs: {
+                    property: "og:image",
+                    content: base + "/og-preview.png",
+                  },
+                },
+                {
+                  tag: "meta",
+                  attrs: {
+                    name: "twitter:image",
+                    content: base + "/og-preview.png",
+                  },
+                },
+              ]
+            : [];
+        },
+      },
+    ],
+  };
+});

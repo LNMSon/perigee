@@ -1,17 +1,12 @@
-import Ajv from "ajv";
-import contract from "./types/contract.json";
-import type { BundleFiles, Manifest } from "./types/perigee";
-
-const ajv = new Ajv();
-export const isManifest = ajv.compile<Manifest>(contract.Manifest);
-const hasShape = ajv.compile<BundleFiles>(contract.BundleFiles);
+import { hasShape, isManifest } from "virtual:wire-validators";
+export { isManifest };
+import type { BundleFiles } from "./types/perigee";
 
 export function assertBundle(
   data: unknown,
   edition: string,
 ): asserts data is BundleFiles {
-  if (!hasShape(data))
-    throw Error(`Invalid bundle: ${ajv.errorsText(hasShape.errors)}`);
+  if (!hasShape(data)) throw Error("Invalid bundle schema");
   const snapshot = data["snapshot.json"];
   if (snapshot.mode !== (edition === "bundle" ? "operational" : "historical"))
     throw Error("Wrong edition");

@@ -1,0 +1,347 @@
+.tw {
+  --tw-line: var(--rule);
+  --tw-quiet: var(--muted);
+  --tw-cyan: var(--ice);
+  --tw-green: var(--mint);
+  color: var(--white);
+  min-width: 0;
+  line-height: 1.5;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.5vw, 2.5rem) clamp(16px, 3.1vw, 64px);
+}
+.tw * {
+  box-sizing: border-box;
+}
+.tw h2,
+.tw h3,
+.tw h4,
+.tw p,
+.tw dl,
+.tw ol,
+.tw ul {
+  margin: 0;
+}
+.tw h2 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 0.35rem 0 0.65rem;
+}
+.tw h3 {
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  letter-spacing: -0.035em;
+}
+.tw h4 {
+  margin: 1.2rem 0 0.5rem;
+}
+.tw p {
+  max-width: 90ch;
+  color: #b5c6c7;
+  margin: 0.65rem 0 1rem;
+}
+.tw .tw-intro {
+  max-width: 70ch;
+}
+.tw-kicker,
+.tw-rule > span,
+.tw-caption,
+.tw-legend,
+.tw-meter + strong,
+.tw-register button,
+.tw-switch button,
+.tw-event-index,
+.tw-metrics dd,
+.tw td {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.tw-kicker,
+.tw-rule > span,
+.tw-caption,
+.tw-legend {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+.tw-kicker,
+.tw-rule > span {
+  color: var(--tw-cyan);
+  text-transform: uppercase;
+}
+.tw-section,
+.tw-split {
+  margin: 2rem 0;
+  border-top: 1px solid var(--tw-line);
+  padding-top: 0.8rem;
+}
+.tw-rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.2rem 0 0.7rem;
+  flex-wrap: wrap;
+}
+.tw-rule strong,
+.tw-factor strong {
+  color: var(--tw-green);
+}
+.tw-split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr);
+  gap: 1.25rem;
+}
+.tw-split section {
+  min-width: 0;
+}
+.tw-map {
+  display: block;
+  width: 100%;
+  background: #0a181c;
+  border: 1px solid var(--tw-line);
+  border-radius: 0;
+}
+.tw-reticle {
+  color: #e5ffff;
+  cursor: pointer;
+}
+.tw-reticle[aria-pressed="true"],
+.tw-reticle:hover {
+  color: #a6ffae;
+}
+.tw-reticle:focus-visible rect {
+  stroke: var(--tw-cyan);
+  stroke-width: 2;
+}
+.tw-caption {
+  padding: 0.45rem 0;
+  color: var(--tw-quiet);
+}
+.tw-legend,
+.tw-log {
+  list-style: none;
+  padding: 0;
+}
+.tw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--tw-quiet);
+  letter-spacing: 0;
+}
+.tw-legend i {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+.tw-register {
+  max-height: clamp(17rem, 30vw, 30rem);
+  overflow: auto;
+  border-block: 1px solid var(--tw-line);
+}
+.tw button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.tw-register button,
+.tw-matches button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--tw-line);
+  padding: 0.65rem 0.45rem;
+  font-size: 0.88rem;
+}
+.tw-register small,
+.tw-missing,
+.tw-event-index {
+  color: var(--tw-quiet);
+}
+.tw-register button > span,
+.tw-matches button > span {
+  margin-left: auto;
+  color: var(--tw-quiet);
+  white-space: nowrap;
+}
+.tw button[aria-pressed="true"],
+.tw button:hover {
+  background: #132b2c;
+  color: var(--tw-cyan);
+}
+.tw button[aria-pressed="true"] {
+  box-shadow: inset 2px 0 var(--tw-cyan);
+}
+.tw :focus-visible {
+  outline: 2px solid var(--tw-cyan);
+  outline-offset: -2px;
+}
+.tw-factor {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 7rem minmax(3rem, 1fr) 4rem minmax(10rem, 4fr);
+  gap: 0.8rem;
+  padding: 0.55rem 0;
+  border-block-start: 1px solid var(--tw-line);
+}
+.tw-factor > b {
+  text-transform: capitalize;
+}
+.tw-factor > span:last-child {
+  color: var(--tw-quiet);
+  font-size: 0.9rem;
+}
+.tw-meter {
+  height: 4px;
+  background: #233339;
+}
+.tw-meter i {
+  display: block;
+  height: 100%;
+  background: var(--tw-green);
+}
+.tw-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  border-block: 1px solid var(--tw-line);
+  margin-top: 0.6rem !important;
+}
+.tw-metrics > div {
+  padding: 0.55rem 0.7rem 0.55rem 0;
+}
+.tw-metrics dt {
+  font-size: 0.8rem;
+  color: var(--tw-quiet);
+}
+.tw-metrics dd {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--tw-cyan);
+}
+.tw table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.87rem;
+}
+.tw th,
+.tw td {
+  text-align: left;
+  border-bottom: 1px solid var(--tw-line);
+  padding: 0.55rem 0.65rem;
+}
+.tw thead th {
+  font-weight: 500;
+  color: var(--tw-quiet);
+  background: #112126;
+}
+.tw details {
+  border-top: 1px solid var(--tw-line);
+  margin-top: 1rem;
+}
+.tw summary {
+  padding: 0.7rem 0.2rem;
+  color: var(--tw-cyan);
+  cursor: pointer;
+}
+.tw-scroll {
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.tw-scroll table {
+  white-space: nowrap;
+}
+.tw-switch {
+  display: flex;
+  gap: 0.2rem;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--tw-line);
+}
+.tw-switch button {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+}
+.tw-switch b {
+  color: var(--tw-green);
+}
+.tw-replay,
+.tw-empty {
+  padding: 1rem 0;
+}
+.tw-replay strong,
+.tw-empty b {
+  color: var(--tw-green);
+}
+.tw-log {
+  max-height: 28rem;
+  overflow: auto;
+}
+.tw-log li {
+  display: grid;
+  grid-template-columns: 2rem 1fr minmax(8rem, 1.4fr);
+  gap: 0.6rem;
+  border-top: 1px solid var(--tw-line);
+  padding: 0.65rem 0.2rem;
+}
+.tw-log li > div {
+  display: grid;
+  align-content: start;
+}
+.tw-log small,
+.tw-log li > div > span {
+  color: var(--tw-quiet);
+  overflow-wrap: anywhere;
+}
+.tw-notes {
+  padding-left: 1.3rem;
+  color: var(--tw-quiet);
+}
+.tw-notes li + li {
+  margin-top: 0.4rem;
+}
+.tw-matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 1rem;
+}
+@media (max-width: 760px) {
+  .tw-split {
+    grid-template-columns: 1fr;
+  }
+  .tw-register {
+    max-height: 14rem;
+  }
+  .tw-factor {
+    grid-template-columns: 6rem 1fr 4rem;
+    gap: 0.35rem 0.65rem;
+  }
+  .tw-factor > span:last-child {
+    grid-column: 1/-1;
+  }
+  .tw-log li {
+    grid-template-columns: 1.8rem 1fr;
+  }
+  .tw-log li > div:last-child {
+    grid-column: 2;
+  }
+  .tw th,
+  .tw td {
+    padding: 0.45rem 0.3rem;
+  }
+  .tw-switch button {
+    flex: 1 1 7rem;
+  }
+  .tw-rule > span {
+    letter-spacing: 0;
+  }
+  .tw-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

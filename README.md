@@ -1,6 +1,22 @@
 # Perigee
 
-A read-only encounter register backed by verified static files. Start in `frontend/` with `npm ci && npm run dev`; open the printed loopback address. **Sprint capture** is a saved operational edition, not today’s sky. **Historical archive** is a separately dated edition. Both disclose the original acquisition clocks; an integrity failure cannot silently substitute current-looking records. See [Sprint 1 evidence](SPRINT1.md) for exact measurements and interfaces.
+A read-only Earth encounter register. The shell and catalog assets are static; the operational feed can change without rebuilding the shell. An edition is identified by its acquisition clocks, not the browser clock. A verified old feed is still old. No browser requests to JPL, impact forecasts or alert delivery.
+
+```mermaid
+flowchart LR
+  JPL["JPL CAD / Sentry / SBDB / Horizons"] --> C["Opt-in serial collector and portable scorer"]
+  C --> V["Closed schema + SHA-256 + edition checks"]
+  V --> F["Parentless data-feed ref (expected-ref lease)"]
+  F --> D["Public CORS-enabled static JSON origin"]
+  P["Pages: frontend/dist"] --> B["Browser: validate manifest and every member"]
+  D --> B
+  B -->|valid| U["Display edition and CAD acquisition time"]
+  B -->|invalid| A["Independently verify /archive"]
+  A -->|valid| H["Dated historical display"]
+  A -->|invalid| X["Unavailable; no evidence records"]
+```
+
+Without a configured feed the browser checks the **saved operational capture** in `/bundle`, not current data. `/archive` is a different edition: April 2024 encounters acquired in November 2026. See [Sprint 1 evidence](SPRINT1.md) for the capture ledger.
 
 ## Operate locally
 
@@ -26,8 +42,83 @@ Install `ai/requirements-embedding.txt` for training (or `ai/requirements-train.
 
 The provided Actions files are **not activated**. Default `PERIGEE_FEED_ENABLED` is unset; optional configured jobs need owner permission, `JPL_CONTACT`, and repository/runner capacity. The 6-hour cron is 17 minutes past 00/06/12/18 UTC. The collecting job has read-only repository permission, restores the prior feed and conditional cache, and refuses to substitute the checked-in edition if the prior feed is broken. Only the publishing job gets write access. Its temporary index creates a parentless commit of the exact seven files, and an expected-ref lease confines the single atomic update to `data-feed`; invalid or partial staging never overwrites the feed. No main ref update. The only publication rehearsal is a disposable local bare repository.
 
+### Bootstrap and rehearse (no external writes)
+
+Start in the repository root with Git, Python 3.12, Node 22.12+ (or 24 LTS), npm, Chromium and a matching `chromedriver` on `PATH`. On distributions that name the browser differently, set `CHROMIUM_BIN` to the executable. Install dependencies once:
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements-ci.txt
+npm --prefix frontend ci
+npm --prefix frontend run check
+npm --prefix frontend run build
+npm --prefix frontend run dev
+```
+
+Use the development URL printed by Vite; stop the server before running the separate release rehearsal. `cp .env.example frontend/.env.local` is optional. Leave `VITE_LIVE_DATA_BASE_URL` empty for a local capture. Never put a token, private contact, service credential or raw training history in this file, in `public/`, or in a Pages build variable.
+
+```sh
+# Retained operational candidate; a clean clone has the byte-preserved /bundle.
+node scripts/verify_local_deploy.mjs frontend/public/bundle
+# If the separate local ingestion staging directory exists, test that exact input:
+node scripts/verify_local_deploy.mjs data/live/candidate
+```
+
+The rehearsal initializes **two disposable Git repositories** and calls the actual publisher with an empty expected ref. It checks that `data-feed` is the only ref and has no parent; the HTTP server serves the **exported Git blobs**, not the staging directory. A second loopback origin serves the production build compiled against the first. The gate compares seven exact responses to the export, checks every member’s bytes, SHA-256, closed schema and CORS, and opens fresh Chromium profiles at 1440×900 and 390×844. It checks sourced remote mode, CAD clock, real WebGL draw calls, layout overflow and console errors. Then a correctly rehashed but ill-typed remote history must select the separately dated archive; a second rehashed schema violation there must display unavailable. No source checkout ref is changed and neither service contacts JPL.
+
+### GitHub and Cloudflare Pages operator checklist (not activated here)
+
+1. Only a repository owner can authorize publishing. Create an empty **public** GitHub repository, inspect the intended public tree (exclude `.env*` except `.env.example`, `.cache/`, private contact, staging, and `ai/data_raw/`), and publish the reviewed source as `main` using the owner’s normal Git process. Do not run ingestion to bootstrap a site. Keep repository Actions workflow permissions read-only by default; permit `contents: write` only for the feed job, and allow its leased non-fast-forward update **only** on `data-feed`. Protect `main`. No PAT belongs in the frontend.
+2. Bootstrap the ref once with the retained capture **only after explicit owner approval**, from a clean checkout with the intended `origin`. The publisher takes a directory, checks the whole operational contract, writes a parentless tree containing only its seven JSON files and leases the exact expected ref. The following commands are operator instructions, not part of local verification:
+
+   ```sh
+   git remote get-url origin
+   git ls-remote --heads origin refs/heads/data-feed
+   # First publication ONLY: the command above must succeed and return no ref.
+   python -m pipeline.publish frontend/public/bundle --remote origin --expected ''
+   ```
+
+   If starting from a reviewed local `main` **without an existing remote**, the equivalent GitHub CLI bootstrap is `gh repo create OWNER/REPO --public --source=. --remote=origin` followed by `git push -u origin main`. Run these owner-only commands *before* the first-feed command above, not in the rehearsal. If `origin` already exists, inspect it rather than resetting it. Do not enable Actions, a Pages project or a schedule as a side effect of testing.
+
+   For a later approved publication, obtain the exact prior SHA before collecting; fetch and validate that tree, pass its `risk_history.json` via `--previous`, then pass that same SHA as `--expected`. Never replace a rejected lease by blindly fetching a fresh SHA and retrying a stale candidate. The workflow implements this sequence. Only if provider use is explicitly approved should the operator configure `JPL_CONTACT` privately for the collector and set repository variable `PERIGEE_FEED_ENABLED=true`. Leave it unset otherwise. Never publish the contact, raw history or cache as feed artifacts.
+3. In **Cloudflare Pages → Connect to Git**, authorize access to this repository only. Production branch **`main`**; root directory **`frontend`**; build command **`npm run build`**; output directory **`dist`** (relative to that root). Set a supported Node version and the public build variable **`VITE_LIVE_DATA_BASE_URL=https://raw.githubusercontent.com/OWNER/REPO/data-feed/`** (substitute the real public repository). Set preview branch builds to **None** and restrict production builds to `main`, so `data-feed` updates alone never rebuild Pages. No Worker, Pages Function, KV, database, API key or paid service is required by this architecture. Provider free-plan eligibility, quotas, cache propagation, Actions availability and pricing depend on the owner’s account and can change; there is no guaranteed cadence, zero-cost promise or SLA.
+   Set `VITE_PUBLIC_ORIGIN=https://PROJECT.pages.dev` (or the actual canonical custom origin) for production social metadata. This is the **app** origin, not the data URL.
+4. Check that `dist/_headers` ships with the site. Only `/assets/hashed/*` is immutable; fixed assets such as `/assets/stars.js` must remain revalidatable. Feed CORS belongs on the **data origin**: emit `Access-Control-Allow-Origin: *` or the exact app origin on every JSON response. Browser WebCrypto needs HTTPS (except loopback). A CSP that disallows `unsafe-eval` requires precompiled browser validators; no origin should be trusted to supply executable code just because it serves JSON.
+   The shipped `connect-src` allows `https://raw.githubusercontent.com`; for a different approved data host, replace that origin in `frontend/public/_headers` and in the loopback rehearsal's policy mapping. Fixed catalog paths and edition manifests are explicitly revalidated. Keep credentials, `.env.local`, and raw history outside any Git add/publish operation.
+5. With the owner's published **exact feed SHA** and URL, verify the public release **read-only**. Do not compare a moving branch with a vaguely similar fixture. If the branch has advanced, identify the served release and export that commit before retrying:
+
+   ```sh
+   git fetch origin refs/heads/data-feed
+   test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED_FEED_SHA"
+   export_dir=$(mktemp -d)
+   git archive "$EXPECTED_FEED_SHA" | tar -x -C "$export_dir"
+   node scripts/verify_public_deploy.mjs \
+     --app-url "https://PROJECT.pages.dev/" \
+     --data-base-url "https://raw.githubusercontent.com/OWNER/REPO/data-feed/" \
+     --artifact-dir "$export_dir"
+   ```
+
+These are reproducible acceptance commands, not evidence of a hosted deployment. The source ledger, retained report and [benchmark table](SPRINT1.md#history-fit-and-evaluation) describe one dated fit: 8,821 CAD records, 7,056 training / 1,765 held out, six BIC-selected groups, silhouette 0.335 and Davies–Bouldin 19.16. For example, archived GY3’s 496.581 km is the difference between a six-hour sampled minimum and the CAD nominal, **not** a miss-distance uncertainty. Neither clustering nor a percentile measures impact probability. Unmeasured deployment latency, mobile GPU throughput and actual provider freshness must not be inferred from local verification.
+
+## Reproduce the flight-control checks
+
+```sh
+python -m pytest -q pipeline/tests frontend/scripts/test_triage_watchlist_assets.py
+npm --prefix frontend ci
+npm --prefix frontend run check
+npm --prefix frontend run build
+npm --prefix frontend test
+node scripts/verify_local_deploy.mjs frontend/public/bundle
+```
+
+The desktop [radar](evidence/desktop-radar.png), [triage](evidence/desktop-triage.png), [Orbit Lab](evidence/desktop-orbit-lab.png) and [mobile radar](evidence/mobile-radar.png) captures come from Chromium. Set `CAPTURE_DIR=/tmp/perigee-frames` when running `node frontend/scripts/flight-check.mjs` to reproduce them. These are viewport emulations, not tests on physical phones. The verifier checks transport and attribution to an acquisition clock, **not** that an owner has enabled a schedule or obtained new data.
+
+Playback advances between original measured knots, not interpolated ephemerides. UTC readouts approximate TDB–TT using the annual and semiannual terms; TT–UTC is 69.184 seconds for the retained dates. Values are rounded to the nearest second; raw TDB epochs remain available. Future leap seconds require a revised conversion. Earth’s geography is a fixed illustration and the 1 LD shell is not a lunar ephemeris. The immutable local UMAP display asset pairs the original stratified reference points with projections for the two retained CAD receipts. A new feed with no matching projection still exposes its verified register and factors; it does not borrow positions from an old capture.
+
 ## Attribution
 
 NASA/JPL SSD: [CAD](https://ssd-api.jpl.nasa.gov/doc/cad.html), [Sentry](https://ssd-api.jpl.nasa.gov/doc/sentry.html), [SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb.html), [Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html). Source attribution is not endorsement. Raw archival receipts and their original digests are in `pipeline/fixtures/manifest.json`.
 
 Made with [Natural Earth 1:110m coastline](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/), v5.1.2, [public domain](https://www.naturalearthdata.com/about/terms-of-use/). `frontend/public/assets/stars.js` is a regional adaptation of [David Nash / Astronexus HYG v3.8](https://github.com/astronexus/HYG-Database/tree/main/hyg/v3), retained under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Filter 4.4 < RA hours < 9.5, −15 < declination < 28°, magnitude ≤7.2; 1,832 rows, RA converted to degrees, rounded coordinates, magnitudes and available proper names. No observation or telescope visibility is implied.
+
+Original code and documentation: [MIT](LICENSE). See [credits and redistribution notices](CREDITS.md) for third-party data and asset rights.

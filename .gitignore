@@ -5,3 +5,7 @@ ai/data_raw/
 .cache/
 node_modules/
 dist/
+.env
+.env.*
+!.env.example
+.venv/
