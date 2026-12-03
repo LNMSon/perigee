@@ -1,0 +1,2 @@
+-r requirements-train.txt
+umap-learn==0.5.12

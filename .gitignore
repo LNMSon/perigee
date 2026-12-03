@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+data/live/
+ai/data_raw/
+.cache/
+node_modules/
+dist/

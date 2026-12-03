@@ -1,0 +1,68 @@
+{
+  "cad": {
+    "url": "https://ssd-api.jpl.nasa.gov/cad.api?date-min=2024-04-01&date-max=2024-05-01T00%3A00%3A00&dist-max=0.05&body=Earth&nea=true&diameter=true&sort=date&limit=500",
+    "bytes": 25162,
+    "sha256": "60ff178584aac0277236348942d675f68b8dacef87eb17025f53ce7b4e9cd507",
+    "signature": {
+      "version": "1.5",
+      "source": "NASA/JPL SBDB Close Approach Data API"
+    },
+    "retrieved_utc": "2026-11-30T06:42:52.023064+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:51 GMT"
+  },
+  "sentry": {
+    "url": "https://ssd-api.jpl.nasa.gov/sentry.api",
+    "bytes": 591949,
+    "sha256": "aaee069e9e1fd8cf38ca5f706ec9e4431e4388fe62609ae4c9b21a0c53c00289",
+    "signature": {
+      "version": "2.0",
+      "source": "NASA/JPL Sentry Data API"
+    },
+    "retrieved_utc": "2026-11-30T06:42:53.714378+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:52 GMT"
+  },
+  "sbdb_0": {
+    "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2024+GY3&phys-par=true",
+    "bytes": 2158,
+    "sha256": "de8693dd9b17f9f96c260676945f7712e233ba8618c9a583727040c3587da6bd",
+    "signature": {
+      "source": "NASA/JPL Small-Body Database (SBDB) API",
+      "version": "1.3"
+    },
+    "retrieved_utc": "2026-11-30T06:42:54.329326+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:54 GMT"
+  },
+  "sbdb_1": {
+    "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2024+FQ3&phys-par=true",
+    "bytes": 2152,
+    "sha256": "888585d6b1169796a12e439287ffc59719189118d1b04dbb60b4bebad7cfe59e",
+    "signature": {
+      "version": "1.3",
+      "source": "NASA/JPL Small-Body Database (SBDB) API"
+    },
+    "retrieved_utc": "2026-11-30T06:42:54.961227+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:54 GMT"
+  },
+  "sbdb_2": {
+    "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2024+HC&phys-par=true",
+    "bytes": 2159,
+    "sha256": "fd4689276efd1d16d9563cd3d6009064380214fcd32bf4338cdf2268ef682a9f",
+    "signature": {
+      "source": "NASA/JPL Small-Body Database (SBDB) API",
+      "version": "1.3"
+    },
+    "retrieved_utc": "2026-11-30T06:42:55.583206+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:55 GMT"
+  },
+  "horizons": {
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27DES%3D2024+GY3%3B%27&CENTER=%27500%40399%27&EPHEM_TYPE=%27VECTORS%27&START_TIME=%272024-04-01%27&STOP_TIME=%272024-04-03%27&STEP_SIZE=%276+h%27&OUT_UNITS=%27KM-S%27&REF_PLANE=%27ECLIPTIC%27&VEC_TABLE=%271%27&CSV_FORMAT=%27YES%27",
+    "bytes": 7927,
+    "sha256": "72a076e6e7d758b79e41f98e030c1715f3b758e5e5a63529e99de21d20c2831a",
+    "signature": {
+      "source": "NASA/JPL Horizons API",
+      "version": "1.2"
+    },
+    "retrieved_utc": "2026-11-30T06:42:56.420665+00:00",
+    "http_date": "Mon, 30 Nov 2026 06:42:56 GMT"
+  }
+}

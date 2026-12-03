@@ -1,0 +1,67 @@
+name: Update encounters
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions: {contents: read}
+concurrency: {group: perigee-data-feed, cancel-in-progress: false}
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && vars.PERIGEE_FEED_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      expected: ${{ steps.previous.outputs.expected }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-ci.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/jpl
+          key: perigee-jpl-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: perigee-jpl-v1-
+      - id: previous
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir prior
+          refs=$(git ls-remote --heads origin refs/heads/data-feed)
+          expected=${refs%%[[:space:]]*}
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+          if [[ -n "$expected" ]]; then
+            git fetch --depth=1 origin refs/heads/data-feed
+            test "$(git rev-parse FETCH_HEAD)" = "$expected"
+            git archive FETCH_HEAD | tar -x -C prior
+            python -m pipeline.publish prior
+          fi
+      - env:
+          JPL_CONTACT: ${{ vars.JPL_CONTACT }}
+          EXPECTED: ${{ steps.previous.outputs.expected }}
+        run: |
+          set -eu
+          if [ -n "$EXPECTED" ]; then set -- --previous prior/risk_history.json; else set --; fi
+          python -m pipeline.ingest --out feed "$@"
+          python -c "from pathlib import Path; from pipeline.publish import verify; verify(Path('feed'),True)"
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.cache/jpl/gate.json') != ''
+        with:
+          path: .cache/jpl
+          key: perigee-jpl-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with: {name: verified-feed, path: feed, retention-days: 1}
+  publish:
+    needs: collect
+    permissions: {contents: write}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: verified-feed, path: feed}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-ci.txt
+      - env:
+          EXPECTED: ${{ needs.collect.outputs.expected }}
+        run: python -m pipeline.publish feed --remote origin --expected "$EXPECTED"

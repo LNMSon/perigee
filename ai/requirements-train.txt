@@ -1,0 +1,4 @@
+-r ../requirements-ci.txt
+scikit-learn==1.9.1
+scipy>=1.13,<2
+numpy>=2,<3
