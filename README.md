@@ -1,6 +1,6 @@
 # Perigee
 
-A read-only Earth encounter register. The shell and catalog assets are static; the operational feed can change without rebuilding the shell. An edition is identified by its acquisition clocks, not the browser clock. A verified old feed is still old. No browser requests to JPL, impact forecasts or alert delivery.
+A read-only Earth encounter register. An edition is dated by its acquisition clocks, not by build or page-load time. Verification does not establish freshness. No browser requests to JPL, impact forecasts or alert delivery.
 
 ```mermaid
 flowchart LR
@@ -8,7 +8,7 @@ flowchart LR
   C --> V["Closed schema + SHA-256 + edition checks"]
   V --> F["Parentless data-feed ref (expected-ref lease)"]
   F --> D["Public CORS-enabled static JSON origin"]
-  P["Pages: frontend/dist"] --> B["Browser: validate manifest and every member"]
+  P["Pages: frontend/dist"] --> B["Browser: verify pinned manifest and displayed members"]
   D --> B
   B -->|valid| U["Display edition and CAD acquisition time"]
   B -->|invalid| A["Independently verify /archive"]
@@ -17,6 +17,8 @@ flowchart LR
 ```
 
 Without a configured feed the browser checks the **saved operational capture** in `/bundle`, not current data. `/archive` is a different edition: April 2024 encounters acquired in November 2026. See [Sprint 1 evidence](SPRINT1.md) for the capture ledger.
+
+The browser checks the exact approved manifest and five display files, not the 149 KB revision baseline. The publisher and public release gate still validate all six members. See [display admission](docs/display-admission.md) for the approval and archive rules. Do not enable unattended publication into a pinned v1 app.
 
 ## Operate locally
 
@@ -60,11 +62,11 @@ Use the development URL printed by Vite; stop the server before running the sepa
 ```sh
 # Retained operational candidate; a clean clone has the byte-preserved /bundle.
 node scripts/verify_local_deploy.mjs frontend/public/bundle
-# If the separate local ingestion staging directory exists, test that exact input:
-node scripts/verify_local_deploy.mjs data/live/candidate
+# Exact retained export: no repository or ref writes.
+node scripts/verify_local_deploy.mjs --artifact-dir /path/to/exact/feed/export
 ```
 
-The rehearsal initializes **two disposable Git repositories** and calls the actual publisher with an empty expected ref. It checks that `data-feed` is the only ref and has no parent; the HTTP server serves the **exported Git blobs**, not the staging directory. A second loopback origin serves the production build compiled against the first. The gate compares seven exact responses to the export, checks every member’s bytes, SHA-256, closed schema and CORS, and opens fresh Chromium profiles at 1440×900 and 390×844. It checks sourced remote mode, CAD clock, real WebGL draw calls, layout overflow and console errors. Then a correctly rehashed but ill-typed remote history must select the separately dated archive; a second rehashed schema violation there must display unavailable. No source checkout ref is changed and neither service contacts JPL.
+The publication rehearsal initializes two disposable Git repositories and calls the actual publisher with an empty expected ref, then serves the exported blobs. `--artifact-dir` instead checks and serves an existing seven-file export without Git writes. In both cases a second loopback origin serves the configured production build. The gate compares exact response bytes, SHA-256, closed schema, CORS and sharing metadata, then opens fresh desktop and phone Chromium profiles. Modified manifests must select the independently verified archive; a second invalid edition must display unavailable. Neither service contacts JPL.
 
 ### GitHub and Cloudflare Pages operator checklist (not activated here)
 
@@ -82,7 +84,7 @@ The rehearsal initializes **two disposable Git repositories** and calls the actu
 
    For a later approved publication, obtain the exact prior SHA before collecting; fetch and validate that tree, pass its `risk_history.json` via `--previous`, then pass that same SHA as `--expected`. Never replace a rejected lease by blindly fetching a fresh SHA and retrying a stale candidate. The workflow implements this sequence. Only if provider use is explicitly approved should the operator configure `JPL_CONTACT` privately for the collector and set repository variable `PERIGEE_FEED_ENABLED=true`. Leave it unset otherwise. Never publish the contact, raw history or cache as feed artifacts.
 3. In **Cloudflare Pages → Connect to Git**, authorize access to this repository only. Production branch **`main`**; root directory **`frontend`**; build command **`npm run build`**; output directory **`dist`** (relative to that root). Set a supported Node version and the public build variable **`VITE_LIVE_DATA_BASE_URL=https://raw.githubusercontent.com/OWNER/REPO/data-feed/`** (substitute the real public repository). Set preview branch builds to **None** and restrict production builds to `main`, so `data-feed` updates alone never rebuild Pages. No Worker, Pages Function, KV, database, API key or paid service is required by this architecture. Provider free-plan eligibility, quotas, cache propagation, Actions availability and pricing depend on the owner’s account and can change; there is no guaranteed cadence, zero-cost promise or SLA.
-   Set `VITE_PUBLIC_ORIGIN=https://PROJECT.pages.dev` (or the actual canonical custom origin) for production social metadata. This is the **app** origin, not the data URL.
+   `VITE_PUBLIC_ORIGIN` defaults to **`https://perigee-7t3.pages.dev`**. Remove any stale Pages environment override or set it to this verified app origin (or the actual canonical custom origin) before building. The social-image gate checks the deployed HTML as well as the PNG body; a 200 HTML fallback is a failure.
 4. Check that `dist/_headers` ships with the site. Only `/assets/hashed/*` is immutable; fixed assets such as `/assets/stars.js` must remain revalidatable. Feed CORS belongs on the **data origin**: emit `Access-Control-Allow-Origin: *` or the exact app origin on every JSON response. Browser WebCrypto needs HTTPS (except loopback). A CSP that disallows `unsafe-eval` requires precompiled browser validators; no origin should be trusted to supply executable code just because it serves JSON.
    The shipped `connect-src` allows `https://raw.githubusercontent.com`; for a different approved data host, replace that origin in `frontend/public/_headers` and in the loopback rehearsal's policy mapping. Fixed catalog paths and edition manifests are explicitly revalidated. Keep credentials, `.env.local`, and raw history outside any Git add/publish operation.
 5. With the owner's published **exact feed SHA** and URL, verify the public release **read-only**. Do not compare a moving branch with a vaguely similar fixture. If the branch has advanced, identify the served release and export that commit before retrying:
@@ -93,12 +95,15 @@ The rehearsal initializes **two disposable Git repositories** and calls the actu
    export_dir=$(mktemp -d)
    git archive "$EXPECTED_FEED_SHA" | tar -x -C "$export_dir"
    node scripts/verify_public_deploy.mjs \
-     --app-url "https://PROJECT.pages.dev/" \
-     --data-base-url "https://raw.githubusercontent.com/OWNER/REPO/data-feed/" \
+     --app-url "https://perigee-7t3.pages.dev/" \
+     --data-base-url "https://raw.githubusercontent.com/LNMSon/perigee/data-feed/" \
      --artifact-dir "$export_dir"
    ```
 
 These are reproducible acceptance commands, not evidence of a hosted deployment. The source ledger, retained report and [benchmark table](SPRINT1.md#history-fit-and-evaluation) describe one dated fit: 8,821 CAD records, 7,056 training / 1,765 held out, six BIC-selected groups, silhouette 0.335 and Davies–Bouldin 19.16. For example, archived GY3’s 496.581 km is the difference between a six-hour sampled minimum and the CAD nominal, **not** a miss-distance uncertainty. Neither clustering nor a percentile measures impact probability. Unmeasured deployment latency, mobile GPU throughput and actual provider freshness must not be inferred from local verification.
+
+The [bounded timing experiment](ai/report/timing_decision.md) retained this fit. The log-timing candidate was more stable on average, but its held-out silhouette fell sharply. The four-stop Guided tour is optional and manual: exit at any stop, or select a view or encounter to explore. The capture clock dates the NASA/JPL CAD receipt; a matching SHA-256 does not make an old capture current.
+See [local release acceptance](docs/peak-acceptance.md) for paired Chromium counts, byte measurements and limits.
 
 ## Reproduce the flight-control checks
 
