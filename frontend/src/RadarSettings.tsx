@@ -1,8 +1,14 @@
 import type { Track } from "./types/perigee";
 import {shellNames,SHELLS,type Shell,type Scale} from "./radarMath";
 import type { CameraAction } from "./radarRenderer";
+export function RadarSettings({shells, setShells, flat, camera, track, scale, onScale, digest, hintId, assetWarning}: {
   shells:Set<Shell>; setShells: React.Dispatch<React.SetStateAction<Set<Shell>>>; flat:boolean; camera:(action:CameraAction)=>void;
+  track:Track; scale:Scale; onScale:(s:Scale)=>void; digest:string|null; hintId:string; assetWarning:string;
 }) { return <details className="rs-notes rs-settings"><summary>Instrument settings</summary>
+      <div className="rs-switch" role="group" aria-label="Radial scale">
+        {(["compressed","true"] as const).map(s=><button key={s} aria-pressed={scale===s} onClick={()=>onScale(s)}>{s==="true"?"True scale":"Compressed"}</button>)}
+      </div>
+      <p className="rs-digest">Trajectory evidence · SHA-256: <code>{digest ?? "No source digest available"}</code></p>
       <div className="rs-options">
         <div role="group" aria-label="Reference shells">
           {shellNames.map((n) => (

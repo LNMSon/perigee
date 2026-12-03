@@ -216,6 +216,7 @@ function Instrument({ track, scale, onScale, digest }: RadarProps) {
           play(false); setSix(sparse);
           if(sparse) setIndex(six.reduce((a,b)=> Math.abs(a-index)<=Math.abs(b-index) ? a:b,six[0]!));
         }} />
+      <RadarSettings {...{shells,setShells,flat,track,scale,onScale,digest,hintId,assetWarning}} camera={a=>view.current?.camera(a)} />
     </section>
   );
 }

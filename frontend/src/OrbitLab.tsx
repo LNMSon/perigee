@@ -102,6 +102,17 @@ export function OrbitLab({
             {tracks.filter(t=>t.id!==EXHIBIT_ID).map(t=><option key={t.id} value={t.id}>{t.des} · {t.hours} h knots</option>)}
           </select>
         </label>
+        <RadarScene track={inspected} scale={scale} onScale={onScale}
+          digest={inspected.id===EXHIBIT_ID ? EXHIBIT_DIGEST : snapshot.sources.find(s=>s.source==="horizons" && s.target===inspected.id)?.sha256 ?? null} />
+        <details className="ol-comparison rs-notes">
+          <summary>Source samples · {inspected.des} · {inspected.hours}-hour cadence</summary>
+          <p>{inspected.frame}. Distances are in kilometers from Earth’s center. No states between samples are inferred.</p>
+          <div className="ol-scroll" tabIndex={0} role="region" aria-label="Source samples in TDB and Cartesian kilometers">
+            <table><thead><tr>{["Epoch (TDB)","X (km)","Y (km)","Z (km)"].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+              <tbody>{inspected.samples.map(p=><tr key={p.jd}><th scope="row">{p.tdb}</th>{p.xyz_km.map((v,i)=><td key={i}>{v}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </details>
       </> : <p role="status">{error ? "The archived GY3 positions are unavailable." : "Loading the nine archived positions…"}</p>}
       <details className="ol-comparison rs-notes">
         <summary>Operational track comparisons</summary>

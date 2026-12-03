@@ -106,6 +106,7 @@ export function mountRadar(
   let positions: T.Float32BufferAttribute;
   const path = new T.Line(
     pathGeo,
+    new T.LineBasicMaterial({ color: 0x38bdf8, transparent:true, blending:T.AdditiveBlending }),
   );
   world.add(path);
   world.add(
@@ -119,6 +120,7 @@ export function mountRadar(
     ),
   );
   const glints = new T.Points(pathGeo, new T.PointsMaterial({
+    color: 0x38bdf8, size: 8, sizeAttenuation:false, depthWrite:false, transparent:true,
     opacity:0.22, blending:T.AdditiveBlending,
   }));
   glints.material.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n diffuseColor.a *= pow(max(0., 1. - length(gl_PointCoord-.5)*2.),2.);"); };
@@ -211,6 +213,11 @@ export function mountRadar(
       if (changed || focus !== lastFocus) {
         lastFocus = focus;
         direction.copy(changed ? home : camera.position).sub(changed ? origin : controls.target).normalize();
+        if (first) {
+          controls.target.copy(selectedPoint).multiplyScalar(0.32);
+          camera.position.copy(direction).multiplyScalar(span * 3).add(controls.target);
+          controls.update();
+        } else flight.begin(selectedPoint, direction, span);
       }
       marker.position.copy(selectedPoint);
       const rp = ruler.geometry.getAttribute("position");

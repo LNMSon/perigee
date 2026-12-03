@@ -72,6 +72,7 @@ export function Chart({
       />
       <polyline
         points={xy.map((p) => p.join(",")).join(" ")}
+        stroke="#38bdf8"
         fill="none"
         strokeWidth=".6"
       />
@@ -81,6 +82,7 @@ export function Chart({
           cx={x}
           cy={y}
           r={i === index ? 1.9 : 0.6}
+          fill={i === index ? "#ffffff" : "#38bdf8"}
         />
       ))}
       <g fill="#a0c0ce" fontSize="4" fontFamily="monospace">

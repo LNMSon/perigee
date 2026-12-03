@@ -23,6 +23,7 @@
 }
 .tw-reticle[aria-pressed="true"],
 .tw-reticle:hover {
+  color: var(--ice);
 }
 .tw-reticle:focus-visible rect {
   stroke: var(--tw-cyan);
