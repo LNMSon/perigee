@@ -1,0 +1,18 @@
+# Timing experiment decision: retain the published baseline
+
+The log1p-minutes + censor-indicator candidate lowered Davies–Bouldin (DB) in all three rolling folds, but reduced mean fold-median silhouette by **0.20405**, more than ten times the allowed **0.02** loss. The [pre-evaluation adoption rule](timing_protocol.md) requires all gates to pass. Do not regenerate the scoring model, projections, reports in delivered editions, or bundles. A lower DB is not sufficient reason to replace the model.
+
+| Held-out window (row quantiles) | Intervals retained / eligible before group exclusion | Censored among retained | DB baseline → candidate | Silhouette baseline → candidate | Seed stability (ARI) baseline → candidate |
+|---|---:|---:|---:|---:|---:|
+| 40–60% | 1,690 / 1,764 | 1,203 | 5.0433 → 1.7224 | 0.3365 → 0.1578 | 0.9501 → 1.0000 |
+| 60–80% | 1,673 / 1,764 | 1,293 | 2.4379 → 1.8972 | 0.3568 → 0.1572 | 0.9804 → 0.9478 |
+| 80–100% | 1,653 / 1,765 | 1,279 | 3.3061 → 1.9752 | 0.4000 → 0.1662 | 0.9828 → 0.9964 |
+| Equal-weight mean of fold medians | 5,016 / 5,293 in total | 3,775 | **3.5957 → 1.8649** | **0.3644 → 0.1604** | **0.9711 → 0.9814** |
+
+The experiment held out entire designations unseen in the preceding chronology, retaining 94.8% of the candidate test encounters; it does not estimate behavior on returning objects. Seven-day embargoes excluded 38, 53 and 55 trailing training encounters. All 18 selected mixtures converged. The DB gain was 48.1%, and stability passed its tolerance. Yet stable assignments within each arm do not imply agreement between arms: same-seed cross-arm ARI ranged from 0.276 to 0.311 (rounded). These are internal metrics in two different feature spaces on overlapping training prefixes, not independent replications of an external outcome.
+
+**Why the audit saw 19.16.** Read-only replay of the original retained six-component model on its original last 1,765 rows (no group exclusion or embargo) gives DB **19.15937291173958** and silhouette **0.3354395465700847**. This is not the rolling baseline of 3.5957. Original components 1 and 5 contained 29 and 41 encounters, respectively, none censored. Their timing medians were 804 and 1,395 minutes, maxima 9,820 and 13,910. With a training timing scale of just 0.5 minutes, their mean within-cluster distances were 5,434.75 and 5,074.05 but their centroids were only 191.46 apart: each contributed a worst-peer ratio of 54.89 to the unweighted six-component DB. In a diagnostic candidate fit at seed 4242 on that same original prefix, all 70 were assigned to one of five components. Their original row groups had mean within-group distances of 5.70 and 4.20 in candidate space. The new geometry compresses the time tail; it does not demonstrate that the merged component represents a physically distinct group.
+
+**Queue consequences.** Depending on fold and seed the candidate kept 16–20 of the baseline's top 20 entries. T1/T2 retention varied much more: 4/9 to 13/13, with only 4–13 baseline high-tier encounters per cell. Top-20 overlap with nearest-distance ranking ranged from 10 to 18, versus 13 to 20 with the no-anomaly priority. These are memberships under a specified tie-break, using historical CAD without dossier/Sentry enrichment. They do not measure human review yield or hazard. No outcome labels were used.
+
+[Full-precision results](timing_results.json) include every fold/arm/seed, BIC candidates, counts, seed-pair ARIs, purged retention, censoring, row fingerprints, pathological components and gate booleans. Reproduce with the [protocol command](timing_protocol.md) and the existing offline training dependencies. Frozen protocol SHA-256: `02b54141c8fcdf98e39fb53a7aaf8f33b65900425b500b5a9fe8f9be62863888`.
