@@ -66,7 +66,7 @@ export function Triage({
             </div>
           ))}
         </div>
-        <p>{encounter.ai
+        <p className={encounter.ai && encounter.ai.percentile >= 99 ? "rare-percentile" : undefined}>{encounter.ai
           ? `Isolation percentile ${encounter.ai.percentile.toFixed(2)}: roughly the top ${(100 - encounter.ai.percentile).toFixed(1)}% by unusualness among training encounters. This measures rarity, not danger.`
           : "No model inference is available."} Tracking priority is not impact probability.</p>
         <details><summary>How the score adds up</summary>

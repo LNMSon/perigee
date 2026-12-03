@@ -54,8 +54,8 @@ export function RadarSettings({shells, setShells, flat, camera, track, scale, on
         <details className="rs-notes">
           <summary>Reference radii & time conversion</summary>
           <p>
-            Earth’s mean radius is 6,371 km. LEO, GPS and GEO are illustrative
-            altitude references at 400, 20,200 and 35,786 km above that radius.
+            Earth’s mean radius is 6,371 km. LEO and GPS are illustrative
+            altitudes of 400 and 20,200 km. The GEO ring is 42,164 km from Earth’s center.
             One mean lunar distance (384,400 km) is not the Moon’s current
             position.
           </p>

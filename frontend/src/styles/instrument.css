@@ -15,3 +15,23 @@
 .cad-range svg { width:100%; }
 .rs-digest { overflow-wrap:anywhere; }
 @media (max-width:800px) { .tour { flex-direction:column; align-items:flex-start; } .actions button[aria-label="Copy Share Link"] span { display:none; } .capture-kind { max-width:10em; text-align:right; } }
+
+/* The instrument spans the page; the register follows playback in document order. */
+.radar-page { padding:0; }
+.radar-page .radar-heading { padding:4px 12px; margin:0; align-items:center; }
+.radar-page .coverage { max-width:none; }
+.radar-page .workstation { display:block; }
+.radar-page .stage { padding:0; }
+.stage.tracked .target-readout { position:absolute; z-index:2; left:12px; top:10px; padding:6px 10px; max-width:calc(100% - 24px); background:var(--panel); pointer-events:none; }
+.target-readout .target-heading { gap:12px; }
+.target-readout h2 { font-size:clamp(17px,2vw,23px); }
+.target-readout .selected-range { margin:0; font-size:14px; }
+.radar-page .rs-stage { height:calc(100svh - 126px); min-height:320px; }
+.radar-page .rs-upper { left:auto; right:1rem; }
+.radar-page .queue,.radar-page .measurement-details,.stage:not(.tracked) .target-readout { padding-inline:16px; }
+.tw .rare-percentile { color:var(--amber); }
+.tw-matches button { border-inline-start:2px solid var(--red); }
+@media (max-width:800px) {
+  .radar-page .rs-stage { height:calc(100svh - 174px); }
+  .radar-page .rs-upper { top:auto; bottom:2rem; }
+}

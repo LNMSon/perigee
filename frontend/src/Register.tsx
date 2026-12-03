@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BundleFiles, Encounter, Source } from "./types/perigee";
+import { SHELLS } from "./radarMath";
 const n = (v: number | null | undefined, d = 0) =>
   v == null
     ? "Unavailable"
@@ -24,7 +25,7 @@ export function CadRange({ row: r }: { row: Encounter }) {
         role="img"
       >
         <path d="M30 65H570" fill="none" stroke="#94a3b8" />
-        {[[0,"Earth"],[42164,"GEO"],[384400,"1 LD"]] .map(([km,label],i)=><g key={label} transform={`translate(${x(Number(km))} 65)`}>
+        {[[0,"Earth"],[SHELLS.GEO,"GEO"],[SHELLS.LD,"1 LD"]] .map(([km,label],i)=><g key={label} transform={`translate(${x(Number(km))} 65)`}>
           <path d={`M0 0V${i===1?29:-18}`} stroke="#94a3b8"/>
           <text y={i===1?44:-24} textAnchor={i===0?"start":"middle"} fill="#94a3b8">{label}</text>
         </g>)}

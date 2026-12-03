@@ -8,7 +8,7 @@ export const EARTH = 6371,
 export const SHELLS = {
   LEO: EARTH + 400,
   GPS: EARTH + 20200,
-  GEO: EARTH + 35786,
+  GEO: 42164,
   LD,
 };
 export type Shell = keyof typeof SHELLS;

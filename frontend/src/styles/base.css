@@ -48,6 +48,11 @@ summary {
   padding: 10px 0;
 }
 a {
+  display: inline-block;
+  min-width: 44px;
+  max-width: 100%;
+  align-content: center;
+  vertical-align: middle;
   color: var(--ice);
   text-underline-offset: 0.22em;
   overflow-wrap: anywhere;

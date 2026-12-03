@@ -183,7 +183,8 @@ function App() {
                       </span>
                     </div>
                     <div className="workstation">
-                      <article className="stage">
+                      <article className={`stage${track ? " tracked" : ""}`}>
+                        <div className="target-readout">
                         <div className="target-heading">
                           <div>
                             <span
@@ -196,6 +197,7 @@ function App() {
                         </div>
                         <p className="selected-range">{flybyDistance(row.ld,row.km)}</p>
                         <p className="target-clock">{row.ld.toFixed(3)} LD · {row.v_rel == null ? "Speed unavailable" : `${row.v_rel.toFixed(2)} km/s relative to Earth`}</p>
+                        </div>
                         {track ? (
                           <RadarScene
                             track={track}

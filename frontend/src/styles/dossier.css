@@ -76,7 +76,7 @@
 .alert,
 .notice {
   padding-block: 12px;
-  color: var(--amber);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 footer {
