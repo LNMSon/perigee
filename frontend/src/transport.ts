@@ -1,5 +1,6 @@
 import type { BundleFiles } from "./types/perigee";
 import { assertBundle, isManifest } from "./validate";
+import { checkReceipt, ledger, reportDigest } from "./displayReceipt";
 
 export type Edition = "remote" | "capture" | "archive";
 export interface Evidence {
@@ -39,9 +40,12 @@ async function readEdition(
 ): Promise<Evidence> {
   const edition = source === "archive" ? "archive" : "bundle";
   const raw = await (await fetchFile(base, "manifest.json", signal)).arrayBuffer();
-  const manifest: unknown = JSON.parse(decoder.decode(raw));
-  if (!isManifest(manifest)) throw Error("Invalid manifest");
-  if (await sha256(raw) !== manifests[edition]) throw Error("Unapproved edition manifest");
+  const wire = JSON.parse(decoder.decode(raw));
+  const rolling = wire?.schema === 2;
+  const manifest: unknown = rolling ? {schema:1, files:wire.files} : wire;
+  if (!isManifest(manifest) || (rolling
+      ? source === "archive" || Object.keys(wire).sort().join() !== "display,files,schema"
+      : await sha256(raw) !== manifests[edition])) throw Error("Invalid edition manifest");
   const { "risk_history.json": _history, ...display } = manifest.files;
   const entries = await Promise.all(
     Object.entries(display).map(async ([name, expected]) => {
@@ -58,11 +62,12 @@ async function readEdition(
   );
   const bundle: unknown = Object.fromEntries(entries);
   assertBundle(bundle, edition);
+  if (rolling) checkReceipt(wire.display, await sha256(new TextEncoder().encode(ledger(manifest.files)).buffer), manifest.files, bundle);
   // This offline projection was built from these exact snapshots and report.
   // A different feed can still support the register, but not these coordinates.
   const projectionVerified =
     manifest.files["ai_model_report.json"].sha256 ===
-      "fa69ed5362ac9f1464b9082ba027c25a74aa4eb3d518d3a818e5e12be7ff0a2f" &&
+      reportDigest &&
     manifest.files["snapshot.json"].sha256 ===
       (source === "archive"
         ? "dba04469afb3485c3863d1f2efbfc54c181c42d1484b0ddcaf1fe628bd88d68c"

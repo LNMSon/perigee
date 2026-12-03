@@ -8,7 +8,7 @@ flowchart LR
   C --> V["Closed schema + SHA-256 + edition checks"]
   V --> F["Parentless data-feed ref (expected-ref lease)"]
   F --> D["Public CORS-enabled static JSON origin"]
-  P["Pages: frontend/dist"] --> B["Browser: verify pinned manifest and displayed members"]
+  P["Pages: frontend/dist"] --> B["Browser: verify display receipt and five members"]
   D --> B
   B -->|valid| U["Display edition and CAD acquisition time"]
   B -->|invalid| A["Independently verify /archive"]
@@ -18,7 +18,7 @@ flowchart LR
 
 Without a configured feed the browser checks the **saved operational capture** in `/bundle`, not current data. `/archive` is a different edition: April 2024 encounters acquired in November 2026. See [Sprint 1 evidence](SPRINT1.md) for the capture ledger.
 
-The browser checks the exact approved manifest and five display files, not the 149 KB revision baseline. The publisher and public release gate still validate all six members. See [display admission](docs/display-admission.md) for the approval and archive rules. Do not enable unattended publication into a pinned v1 app.
+The browser accepts verified rolling v2 publications and the exact legacy capture/archive without downloading the 149 KB revision baseline. The publisher and release verifier still check all six members. See [display admission and rollout order](docs/display-admission.md).
 
 ## Operate locally
 

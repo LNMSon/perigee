@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import {spawn} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
@@ -61,6 +61,7 @@ export async function verifyRelease(appInput, dataInput, artifactDir) {
   const entries = await readdir(artifactDir, {withFileTypes: true});
   assert.deepEqual(entries.map(e => e.name).sort(), [...names].sort(), 'export must contain exactly the published tree');
   assert(entries.every(e => e.isFile()), 'export must contain regular files');
+  execFileSync(process.env.PYTHON || 'python',['-c','from pathlib import Path; import sys; from pipeline.publish import verify; verify(Path(sys.argv[1]), True)',resolve(artifactDir)],{cwd:fileURLToPath(new URL('../',import.meta.url))});
   const docs = {};
   for (const name of names) {
     const url = new URL(name, data);
@@ -71,7 +72,7 @@ export async function verifyRelease(appInput, dataInput, artifactDir) {
     assert(bytes.equals(await readFile(join(artifactDir, name))), `${name}: not the exact exported bytes`);
     const doc = json(bytes);
     if (name === 'manifest.json') {
-      assert(manifestShape(doc), ajv.errorsText(manifestShape.errors));
+      assert(manifestShape(doc.schema===2 ? {schema:1,files:doc.files} : doc), ajv.errorsText(manifestShape.errors));
     } else {
       const record = docs['manifest.json'].files[name];
       assert.equal(bytes.length, record.bytes, `${name}: byte length`);

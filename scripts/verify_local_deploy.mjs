@@ -79,9 +79,11 @@ try {
   await verifyRelease(app.href,data.href,dataDir);
   const archiveDir=join(dist,'archive');
   const archive=JSON.parse(await readFile(join(archiveDir,'snapshot.json'))), snapshot=JSON.parse(await readFile(join(dataDir,'snapshot.json')));
+  const approved = await readFile(join(dataDir,'manifest.json'));
   await corrupt(dataDir,'trajectories.json',d=>{d.tracks[0].six_hour_jds=[];});
   await checkBrowser({app,data,snapshot:archive,edition:'archive'});
-  for(const name of ['trajectories.json','manifest.json']) await cp(join(candidate,name),join(dataDir,name));
+  await cp(join(candidate,'trajectories.json'),join(dataDir,'trajectories.json'));
+  await writeFile(join(dataDir,'manifest.json'),approved);
   // Rehash so a mere digest check could not reject this nested non-rendered field.
   await corrupt(dataDir,'risk_history.json',d=>{d.baselines.sentry.rows[0].ip=[];});
   await checkBrowser({app,data,snapshot:archive,edition:'archive'});

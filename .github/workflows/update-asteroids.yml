@@ -43,7 +43,7 @@ jobs:
           set -eu
           if [ -n "$EXPECTED" ]; then set -- --previous prior/risk_history.json; else set --; fi
           python -m pipeline.ingest --out feed "$@"
-          python -c "from pathlib import Path; from pipeline.publish import verify; verify(Path('feed'),True)"
+          python -m pipeline.publish feed --seal
       - uses: actions/cache/save@v4
         if: always() && hashFiles('.cache/jpl/gate.json') != ''
         with:

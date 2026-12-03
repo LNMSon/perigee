@@ -1,17 +1,26 @@
 """Publish only the checked staging tree to data-feed with an explicit expected ref."""
 
-import argparse, os, re, subprocess, tempfile
+import argparse, json, os, re, subprocess, tempfile
 from pathlib import Path
-from .config import digest, load
-from .ingest import NAMES
+from .config import digest, encoded, save
+from .display import receipt
 from .contracts import validate
 from .vector_contract import verify_vectors
 
 
-def verify(folder, operational=False):
-    manifest = load(folder / "manifest.json")
-    validate("manifest.json", manifest)
-    names = {n + ".json" for n in NAMES}
+def checked_bytes(folder, operational):
+    path = folder / "manifest.json"
+    if path.is_symlink():
+        raise ValueError("symlink manifest")
+    manifest = json.loads(path.read_bytes())
+    rolling = manifest.get("schema") == 2
+    if rolling:
+        if set(manifest) != {"schema", "files", "display"}:
+            raise ValueError("invalid v2 manifest")
+        validate("manifest.json", {"schema": 1, "files": manifest["files"]})
+    else:
+        validate("manifest.json", manifest)
+    raw = {}
     members = {}
     for name, rec in manifest["files"].items():
         path = folder / name
@@ -22,7 +31,8 @@ def verify(folder, operational=False):
             or digest(b) != rec["sha256"]
         ):
             raise ValueError("invalid bundle member " + name)
-        members[name] = load(path)
+        raw[name] = b
+        members[name] = json.loads(b)
         validate(name, members[name])
     s = members["snapshot.json"]
     tracks = members["trajectories.json"]
@@ -35,7 +45,7 @@ def verify(folder, operational=False):
     ):
         raise ValueError("trajectory coverage mismatch")
     verify_vectors(s, tracks)
-    if operational and (
+    if (operational or rolling) and (
         s["mode"] != "operational"
         or not all(
             any(r["source"] == src and r["status"] == "verified" for r in s["sources"])
@@ -45,13 +55,28 @@ def verify(folder, operational=False):
         or members["ai_model_report.json"]["status"] != "trained"
     ):
         raise ValueError("incomplete operational publication")
-    return sorted(names | {"manifest.json"})
+    if operational or rolling:
+        display = receipt(manifest["files"], members)
+        if rolling and manifest["display"] != display:
+            raise ValueError("invalid display receipt")
+        manifest = {"schema": 2, "files": manifest["files"], "display": display}
+    raw["manifest.json"] = encoded(manifest)
+    return raw
+
+
+def verify(folder, operational=False):
+    return sorted(checked_bytes(folder, operational))
+
+
+def seal(folder):
+    # Only the staging manifest is replaced; never rewrite the member bytes.
+    save(folder / "manifest.json", json.loads(checked_bytes(folder, True)["manifest.json"]))
 
 
 def publish(folder, remote, expected):
     if expected and not re.fullmatch("[0-9a-f]{40}", expected):
         raise ValueError("invalid expected commit")
-    names = verify(folder, True)
+    publication = checked_bytes(folder, True)
     with tempfile.TemporaryDirectory() as tmp:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
 
@@ -72,8 +97,8 @@ def publish(folder, remote, expected):
         observed = git("ls-remote", "--heads", remote, ref).split()
         if (observed[0] if observed else "") != expected:
             raise ValueError("stale expected data-feed ref")
-        for n in names:
-            oid = git("hash-object", "-w", "--stdin", body=(folder / n).read_bytes())
+        for n, contents in publication.items():
+            oid = git("hash-object", "-w", "--stdin", body=contents)
             git("update-index", "--add", "--cacheinfo", f"100644,{oid},{n}")
         tree = git("write-tree")
         sha = git(
@@ -102,9 +127,10 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("--remote")
     p.add_argument("--expected")
+    p.add_argument("--seal", action="store_true", help="seal a verified operational staging manifest as v2")
     a = p.parse_args()
     print(
         publish(a.folder, a.remote, a.expected)
         if a.remote and a.expected is not None
-        else verify(a.folder)
+        else seal(a.folder) if a.seal else verify(a.folder)
     )
