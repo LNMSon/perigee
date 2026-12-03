@@ -1,0 +1,42 @@
+"""Rehashed, synthetic corruptions of genuine saved editions."""
+
+import shutil
+import pytest
+from pipeline.config import ROOT, load, save, digest
+from pipeline.publish import verify
+
+
+@pytest.mark.parametrize(
+    "edition,member,path,value",
+    [
+        ("bundle", "snapshot", "encounters/0/priority", None),
+        ("archive", "snapshot", "encounters/0/priority/components/size", "unknown"),
+        ("bundle", "snapshot", "encounters/0/priority/tier", 5),
+        ("bundle", "snapshot", "sources/0/status", "unchecked"),
+        ("bundle", "trajectories", "tracks/0/samples/0/xyz_km", [1, 2]),
+        ("bundle", "sentry_watchlist", "entries/0/ip", False),
+        ("bundle", "risk_history", "baselines/sentry/rows/0/ip", []),
+        ("bundle", "risk_alerts", "history", [{"id": "absent-fields"}]),
+        ("bundle", "ai_model_report", "coverage/log10_ld", None),
+    ],
+)
+def test_nested_payload_rejected_after_rehash(tmp_path, edition, member, path, value):
+    dst = tmp_path / "edition"
+    shutil.copytree(ROOT / "frontend/public" / edition, dst)
+    name = member + ".json"
+    p = dst / name
+    payload = load(p)
+    parent = payload
+    *keys, key = path.split("/")
+    for k in keys:
+        parent = parent[int(k) if isinstance(parent, list) else k]
+    if value is None:
+        del parent[key]
+    else:
+        parent[key] = value
+    save(p, payload)
+    m = load(dst / "manifest.json")
+    m["files"][name] = {"bytes": p.stat().st_size, "sha256": digest(p.read_bytes())}
+    save(dst / "manifest.json", m)
+    with pytest.raises(ValueError, match=member):
+        verify(dst, edition == "bundle")

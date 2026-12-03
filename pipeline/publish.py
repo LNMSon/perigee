@@ -4,13 +4,14 @@ import argparse, os, re, subprocess, tempfile
 from pathlib import Path
 from .config import digest, load
 from .ingest import NAMES
+from .contracts import validate
 
 
 def verify(folder, operational=False):
     manifest = load(folder / "manifest.json")
+    validate("manifest.json", manifest)
     names = {n + ".json" for n in NAMES}
-    if manifest["schema"] != 1 or set(manifest["files"]) != names:
-        raise ValueError("invalid manifest members")
+    members = {}
     for name, rec in manifest["files"].items():
         path = folder / name
         b = path.read_bytes()
@@ -18,11 +19,12 @@ def verify(folder, operational=False):
             path.is_symlink()
             or len(b) != rec["bytes"]
             or digest(b) != rec["sha256"]
-            or load(path)["schema"] != 1
         ):
             raise ValueError("invalid bundle member " + name)
-    s = load(folder / "snapshot.json")
-    tracks = load(folder / "trajectories.json")
+        members[name] = load(path)
+        validate(name, members[name])
+    s = members["snapshot.json"]
+    tracks = members["trajectories.json"]
     ids = {r["id"] for r in s["encounters"]}
     groups = [r["id"] for r in tracks["tracks"] + tracks["gaps"]]
     if (
@@ -38,7 +40,7 @@ def verify(folder, operational=False):
             for src in ("cad", "sentry")
         )
         or any(r["status"] != "verified" for r in s["sources"])
-        or load(folder / "ai_model_report.json")["status"] != "trained"
+        or members["ai_model_report.json"]["status"] != "trained"
     ):
         raise ValueError("incomplete operational publication")
     return sorted(names | {"manifest.json"})

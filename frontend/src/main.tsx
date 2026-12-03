@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { BundleFiles, Manifest } from "./types/perigee";
+import type { BundleFiles } from "./types/perigee";
+import { assertBundle, isManifest } from "./validate";
 import "./style.css";
 const files = [
   "snapshot.json",
@@ -16,8 +17,8 @@ async function jsonAt(path: string) {
   return response;
 }
 async function load(dir: string): Promise<BundleFiles> {
-  const m: Manifest = await (await jsonAt(`${dir}/manifest.json`)).json();
-  if (m.schema !== 1) throw Error("Unsupported manifest");
+  const m: unknown = await (await jsonAt(`${dir}/manifest.json`)).json();
+  if (!isManifest(m)) throw Error("Invalid manifest");
   const decoded = await Promise.all(
     files.map(async (name) => {
       const buffer = await (await jsonAt(`${dir}/${name}`)).arrayBuffer();
@@ -31,11 +32,12 @@ async function load(dir: string): Promise<BundleFiles> {
       )
         throw Error(`Integrity failure: ${name}`);
       const obj = JSON.parse(new TextDecoder().decode(buffer));
-      if (obj.schema !== 1) throw Error(`Unsupported schema: ${name}`);
       return [name, obj] as const;
     }),
   );
-  return Object.fromEntries(decoded) as BundleFiles;
+  const data: unknown = Object.fromEntries(decoded);
+  assertBundle(data, dir);
+  return data;
 }
 function App() {
   const [dir, setDir] = useState("bundle"),
@@ -91,13 +93,17 @@ function App() {
           </select>
         </label>
         <p>Saved evidence, not a live service. No upstream requests.</p>
-        {fallback && (
+        {fallback && b && (
           <p role="alert">
             The sprint capture could not be verified. Showing the independently
             dated historical archive instead.
           </p>
         )}
-        {error && <p role="alert">{error}. Select another edition.</p>}
+        {error && (
+          <p role="alert">
+            Evidence unavailable: {error}. No unverified records are displayed.
+          </p>
+        )}
       </section>
       {s && b ? (
         <>
@@ -122,6 +128,12 @@ function App() {
             <section>
               <p className="eyebrow">
                 Encounter dossier / Tier {r.priority.tier}
+              </p>
+              <p>
+                Review priority: {r.priority.total}/100. Higher scores
+                prioritize follow-up; this heuristic is not an impact
+                probability. Tier 1: 70–100; Tier 2: 50–69; Tier 3: 30–49; Tier
+                4: 0–29.
               </p>
               <h2>{r.des}</h2>
               <p>

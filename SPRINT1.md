@@ -86,12 +86,14 @@ Feature availability (finite after specified transformations, before training me
 
 Most isolated holdout case: **2022 UP6@2461329.374468854**, raw score 0.674058127 (larger = more unusual). Distance-only baseline versus tracking priority Spearman 0.626663. This is ranking agreement, not predictive accuracy. Historical GY3/sub-lunar examples can overlap the training period; they are illustrative case checks, not held-out forecasts.
 
-| Historical case | LD | Isolation percentile | Priority |
-|---|---:|---:|---:|
-| 2024 GY3@2460401.721440488 | 13.58243 | 97.676 | 22 |
-| 2024 HA@2460417.23765347 | 0.04047 | 98.767 | 50 |
-| 2024 GJ2@2460412.270746685 | 0.04858 | 96.981 | 50 |
-| 2024 HO2@2460430.137395944 | 0.09732 | 90.575 | 49 |
+The benchmark uses CAD plus the fitted anomaly score; SBDB and Sentry evidence is unknown. The archive applies the same scoring rule with its available SBDB dossiers and complete Mode S summary. The added evidence can change review priority without changing the isolation percentile. Neither column is a risk probability or a reconstruction of a decision in 2024.
+
+| Historical case | LD | Isolation percentile | CAD-only benchmark | Enriched archive |
+|---|---:|---:|---:|---:|
+| 2024 GY3@2460401.721440488 | 13.58243 | 97.676 | 22 (T4) | 35 (T3) |
+| 2024 HA@2460417.23765347 | 0.04047 | 98.767 | 50 (T2) | 58 (T2) |
+| 2024 GJ2@2460412.270746685 | 0.04858 | 96.981 | 50 (T2) | 50 (T2) |
+| 2024 HO2@2460430.137395944 | 0.09732 | 90.575 | 49 (T3) | 57 (T2) |
 
 | Albedo | Holdout priority Spearman vs .14 | Retained reference Tier 1/2 |
 |---:|---:|---:|

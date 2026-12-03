@@ -1,0 +1,1806 @@
+{
+  "Manifest": {
+    "type": "object",
+    "properties": {
+      "schema": {
+        "const": 1
+      },
+      "files": {
+        "type": "object",
+        "properties": {
+          "snapshot.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "trajectories.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "sentry_watchlist.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "risk_alerts.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "risk_history.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "ai_model_report.json": {
+            "type": "object",
+            "properties": {
+              "bytes": {
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "snapshot.json",
+          "trajectories.json",
+          "sentry_watchlist.json",
+          "risk_alerts.json",
+          "risk_history.json",
+          "ai_model_report.json"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schema",
+      "files"
+    ],
+    "additionalProperties": false
+  },
+  "BundleFiles": {
+    "type": "object",
+    "properties": {
+      "snapshot.json": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "mode": {
+            "enum": [
+              "historical",
+              "operational"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "window_jd_tdb": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "cad",
+                    "sentry",
+                    "sbdb",
+                    "horizons"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "verified",
+                    "archived",
+                    "unavailable"
+                  ]
+                },
+                "clock": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "version": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "status",
+                "clock",
+                "sha256",
+                "version",
+                "url",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "encounters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "des": {
+                  "type": "string"
+                },
+                "fullname": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "orbit_id": {
+                  "type": "string"
+                },
+                "jd": {
+                  "type": "number"
+                },
+                "cd": {
+                  "type": "string"
+                },
+                "au": {
+                  "type": "number"
+                },
+                "km": {
+                  "type": "number"
+                },
+                "ld": {
+                  "type": "number"
+                },
+                "min_au": {
+                  "type": "number"
+                },
+                "max_au": {
+                  "type": "number"
+                },
+                "min_km": {
+                  "type": "number"
+                },
+                "max_km": {
+                  "type": "number"
+                },
+                "min_ld": {
+                  "type": "number"
+                },
+                "max_ld": {
+                  "type": "number"
+                },
+                "corridor_km": {
+                  "type": "number"
+                },
+                "v_rel": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "v_inf": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "t_sigma_f": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "h": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "diameter_km": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "diameter_sigma_km": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "h_diameters_km": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": [
+                    {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "within_7d": {
+                  "type": "boolean"
+                },
+                "sbdb": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "des": {
+                          "type": "string"
+                        },
+                        "orbit_class": {
+                          "type": "string"
+                        },
+                        "e": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "a": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "q": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "i": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "moid_au": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "moid_ld": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "condition": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "arc_days": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "n_obs": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "first_obs": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "last_obs": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "solution_time": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "pha": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "const": false
+                            },
+                            {
+                              "const": true
+                            }
+                          ]
+                        },
+                        "albedo": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "rotation_h": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "spectral": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "diameter_km": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "des",
+                        "orbit_class",
+                        "e",
+                        "a",
+                        "q",
+                        "i",
+                        "moid_au",
+                        "moid_ld",
+                        "condition",
+                        "arc_days",
+                        "n_obs",
+                        "first_obs",
+                        "last_obs",
+                        "solution_time",
+                        "pha",
+                        "albedo",
+                        "rotation_h",
+                        "spectral",
+                        "diameter_km"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "sentry": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "const": false
+                    },
+                    {
+                      "const": true
+                    }
+                  ]
+                },
+                "ai": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "cluster": {
+                          "type": "string"
+                        },
+                        "percentile": {
+                          "type": "number"
+                        },
+                        "isolation": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "cluster",
+                        "percentile",
+                        "isolation"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "priority": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "number"
+                    },
+                    "tier": {
+                      "enum": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ]
+                    },
+                    "components": {
+                      "type": "object",
+                      "properties": {
+                        "proximity": {
+                          "type": "number"
+                        },
+                        "size": {
+                          "type": "number"
+                        },
+                        "uncertainty": {
+                          "type": "number"
+                        },
+                        "evidence": {
+                          "type": "number"
+                        },
+                        "anomaly": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "proximity",
+                        "size",
+                        "uncertainty",
+                        "evidence",
+                        "anomaly"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "tier",
+                    "components",
+                    "reasons"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "des",
+                "fullname",
+                "orbit_id",
+                "jd",
+                "cd",
+                "au",
+                "km",
+                "ld",
+                "min_au",
+                "max_au",
+                "min_km",
+                "max_km",
+                "min_ld",
+                "max_ld",
+                "corridor_km",
+                "v_rel",
+                "v_inf",
+                "t_sigma_f",
+                "h",
+                "diameter_km",
+                "diameter_sigma_km",
+                "h_diameters_km",
+                "within_7d",
+                "sbdb",
+                "sentry",
+                "ai",
+                "priority"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "mode",
+          "scope",
+          "window_jd_tdb",
+          "sources",
+          "encounters"
+        ],
+        "additionalProperties": false
+      },
+      "trajectories.json": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "des": {
+                  "type": "string"
+                },
+                "frame": {
+                  "type": "string"
+                },
+                "hours": {
+                  "enum": [
+                    1,
+                    6
+                  ]
+                },
+                "samples": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "jd": {
+                        "type": "number"
+                      },
+                      "tdb": {
+                        "type": "string"
+                      },
+                      "xyz_km": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      },
+                      "velocity_km_s": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "items": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "jd",
+                      "tdb",
+                      "xyz_km",
+                      "velocity_km_s"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "six_hour_jds": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "closest_six_hour_jd": {
+                  "type": "number"
+                },
+                "sample_minus_cad_km": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "des",
+                "frame",
+                "hours",
+                "samples",
+                "six_hour_jds",
+                "closest_six_hour_jd",
+                "sample_minus_cad_km"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "tracks",
+          "gaps"
+        ],
+        "additionalProperties": false
+      },
+      "sentry_watchlist.json": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "des": {
+                  "type": "string"
+                },
+                "fullname": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "years": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "last_obs": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "ps_cum": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "ts_max": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "ip": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "h": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "diameter": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "n_imp": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "des",
+                "fullname",
+                "years",
+                "last_obs",
+                "ps_cum",
+                "ts_max",
+                "ip",
+                "h",
+                "diameter",
+                "n_imp"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "count",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "risk_alerts.json": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "cad",
+                    "sentry"
+                  ]
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "previous_clock": {
+                  "type": "string"
+                },
+                "clock": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "kind",
+                "id",
+                "before",
+                "after",
+                "previous_clock",
+                "clock"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "cad",
+                    "sentry"
+                  ]
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "previous_clock": {
+                  "type": "string"
+                },
+                "clock": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "kind",
+                "id",
+                "before",
+                "after",
+                "previous_clock",
+                "clock"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "changes",
+          "history"
+        ],
+        "additionalProperties": false
+      },
+      "risk_history.json": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": 1
+          },
+          "baselines": {
+            "type": "object",
+            "properties": {
+              "cad": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string"
+                  },
+                  "clock": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "des": {
+                          "type": "string"
+                        },
+                        "jd": {
+                          "type": "number"
+                        },
+                        "ld": {
+                          "type": "number"
+                        },
+                        "tier": {
+                          "type": "number"
+                        },
+                        "uncertainty_min": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "des",
+                        "jd",
+                        "ld",
+                        "tier",
+                        "uncertainty_min"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "window": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "scope",
+                  "clock",
+                  "rows",
+                  "window"
+                ],
+                "additionalProperties": false
+              },
+              "sentry": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string"
+                  },
+                  "clock": {
+                    "type": "string"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "des": {
+                          "type": "string"
+                        },
+                        "ip": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "ps_cum": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "ts_max": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "des",
+                        "ip",
+                        "ps_cum",
+                        "ts_max"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "window": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "scope",
+                  "clock",
+                  "rows",
+                  "window"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "enum": [
+                    "cad",
+                    "sentry"
+                  ]
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "previous_clock": {
+                  "type": "string"
+                },
+                "clock": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "kind",
+                "id",
+                "before",
+                "after",
+                "previous_clock",
+                "clock"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "baselines",
+          "alerts"
+        ],
+        "additionalProperties": false
+      },
+      "ai_model_report.json": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": 1
+              },
+              "status": {
+                "const": "trained"
+              },
+              "receipt": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "const": "cad"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "number"
+                  },
+                  "byte_cap": {
+                    "type": "number"
+                  },
+                  "months": {
+                    "const": 60
+                  },
+                  "count": {
+                    "type": "number"
+                  },
+                  "checked": {
+                    "type": "number"
+                  },
+                  "retrieved_utc": {
+                    "type": "string"
+                  },
+                  "http_date": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "etag": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "modified": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object",
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "date-min": {
+                        "type": "string"
+                      },
+                      "date-max": {
+                        "type": "string"
+                      },
+                      "diameter": {
+                        "type": "string"
+                      },
+                      "dist-max": {
+                        "type": "string"
+                      },
+                      "fullname": {
+                        "type": "string"
+                      },
+                      "nea": {
+                        "type": "string"
+                      },
+                      "sort": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "body",
+                      "date-min",
+                      "date-max",
+                      "diameter",
+                      "dist-max",
+                      "fullname",
+                      "nea",
+                      "sort"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "source",
+                  "version",
+                  "url",
+                  "bytes",
+                  "byte_cap",
+                  "months",
+                  "count",
+                  "checked",
+                  "retrieved_utc",
+                  "http_date",
+                  "etag",
+                  "modified",
+                  "sha256",
+                  "params"
+                ],
+                "additionalProperties": false
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "log10_ld",
+                    "log10_corridor_fraction",
+                    "relative_km_s",
+                    "infinity_km_s",
+                    "absolute_mag",
+                    "log10_energy_J",
+                    "uncertainty_minutes"
+                  ]
+                }
+              },
+              "coverage": {
+                "type": "object",
+                "properties": {
+                  "log10_ld": {
+                    "type": "number"
+                  },
+                  "log10_corridor_fraction": {
+                    "type": "number"
+                  },
+                  "relative_km_s": {
+                    "type": "number"
+                  },
+                  "infinity_km_s": {
+                    "type": "number"
+                  },
+                  "absolute_mag": {
+                    "type": "number"
+                  },
+                  "log10_energy_J": {
+                    "type": "number"
+                  },
+                  "uncertainty_minutes": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "log10_ld",
+                  "log10_corridor_fraction",
+                  "relative_km_s",
+                  "infinity_km_s",
+                  "absolute_mag",
+                  "log10_energy_J",
+                  "uncertainty_minutes"
+                ],
+                "additionalProperties": false
+              },
+              "censored": {
+                "type": "number"
+              },
+              "zero_corridor": {
+                "type": "number"
+              },
+              "train": {
+                "type": "number"
+              },
+              "evaluation": {
+                "type": "number"
+              },
+              "first_evaluation_jd": {
+                "type": "number"
+              },
+              "bic": {
+                "type": "object",
+                "properties": {
+                  "4": {
+                    "type": "number"
+                  },
+                  "5": {
+                    "type": "number"
+                  },
+                  "6": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "4",
+                  "5",
+                  "6"
+                ],
+                "additionalProperties": false
+              },
+              "k": {
+                "type": "number"
+              },
+              "silhouette": {
+                "type": "number"
+              },
+              "davies_bouldin": {
+                "type": "number"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "embedding": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "UMAP",
+                      "PCA"
+                    ]
+                  },
+                  "points": {
+                    "type": "number"
+                  },
+                  "fit_and_repeat_transform_s": {
+                    "type": "number"
+                  },
+                  "bytes": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "method",
+                  "points",
+                  "fit_and_repeat_transform_s",
+                  "bytes"
+                ],
+                "additionalProperties": false
+              },
+              "scoring": {
+                "type": "object",
+                "properties": {
+                  "seconds_64": {
+                    "type": "number"
+                  },
+                  "bytes": {
+                    "type": "number"
+                  },
+                  "sha256": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "seconds_64",
+                  "bytes",
+                  "sha256"
+                ],
+                "additionalProperties": false
+              },
+              "benchmarks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "ld": {
+                      "type": "number"
+                    },
+                    "cluster": {
+                      "type": "string"
+                    },
+                    "percentile": {
+                      "type": "number"
+                    },
+                    "priority": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "ld",
+                    "cluster",
+                    "percentile",
+                    "priority"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sensitivity": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "p": {
+                      "type": "number"
+                    },
+                    "spearman": {
+                      "type": "number"
+                    },
+                    "tier12_retention": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "reference_tier12": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "p",
+                    "spearman",
+                    "tier12_retention",
+                    "reference_tier12"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "top_anomaly": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "raw": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "id",
+                  "raw"
+                ],
+                "additionalProperties": false
+              },
+              "proximity_baseline_rank_correlation": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "schema",
+              "status",
+              "receipt",
+              "features",
+              "coverage",
+              "censored",
+              "zero_corridor",
+              "train",
+              "evaluation",
+              "first_evaluation_jd",
+              "bic",
+              "k",
+              "silhouette",
+              "davies_bouldin",
+              "labels",
+              "embedding",
+              "scoring",
+              "benchmarks",
+              "sensitivity",
+              "top_anomaly",
+              "proximity_baseline_rank_correlation"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "const": 1
+              },
+              "status": {
+                "const": "untrained"
+              }
+            },
+            "required": [
+              "schema",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "snapshot.json",
+      "trajectories.json",
+      "sentry_watchlist.json",
+      "risk_alerts.json",
+      "risk_history.json",
+      "ai_model_report.json"
+    ],
+    "additionalProperties": false
+  }
+}

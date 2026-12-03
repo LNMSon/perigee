@@ -54,7 +54,12 @@ def test_parentless_compare_and_swap(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="stale expected"):
         publish(F, str(remote), "f" * 40)
     assert git("--git-dir", remote, "rev-parse", ref) == one
-    publish(F, str(remote), one)
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2001-01-01T00:00:00Z")
+    two = publish(F, str(remote), one)
+    assert two != one and git("--git-dir", remote, "rev-list", "--parents", "-1", ref) == two
+    with pytest.raises(ValueError, match="stale expected"):
+        publish(F, str(remote), one)
+    assert git("--git-dir", remote, "rev-parse", ref) == two
     assert git("--git-dir", remote, "for-each-ref", "--format=%(refname)") == ref
     bad = tmp_path / "bad"
     shutil.copytree(F, bad)
