@@ -164,7 +164,10 @@ export async function checkBrowser({app,data,snapshot,width = 1440,height = 900,
     const o = observation;
     assert.deepEqual(o.viewport,[width,height]); assert(o.overflow <= 0, `horizontal overflow: ${o.overflow}px`);
     const requested = new Set(o.resources);
-    for (const n of names) assert(requested.has(new URL(n,data).href), `browser did not fetch remote ${n}`);
+    const display = names.filter(n=>n!=='risk_history.json');
+    if (edition === 'remote') for (const n of display) assert(requested.has(new URL(n,data).href), `browser did not fetch remote ${n}`);
+    else assert(requested.has(new URL('manifest.json',data).href),'missing remote manifest attempt');
+    assert(![data,new URL('archive/',app)].some(base=>requested.has(new URL('risk_history.json',base).href)),'cold browser downloaded publisher history');
     assert(!o.resources.some(u => /^(?:https?:\/\/)(?:[^/]+\.)?jpl\.nasa\.gov\//i.test(u)), 'browser requested upstream JPL');
     assert(!o.resources.some(u => u.startsWith(new URL('bundle/',app).href)), 'configured build used local capture');
     if (edition === 'unavailable') {
@@ -181,7 +184,8 @@ export async function checkBrowser({app,data,snapshot,width = 1440,height = 900,
         assert.doesNotMatch(o.text,/showing (?:the )?(?:independently )?dated historical archive instead/i);
       } else assert.match(o.text,/showing (?:the )?(?:independently )?dated historical archive instead/i);
     }
-    if (edition !== 'remote') for (const n of names) assert(requested.has(new URL(`archive/${n}`, app).href),`fallback never fetched archive/${n}`);
+    if (edition === 'archive') for (const n of display) assert(requested.has(new URL(`archive/${n}`,app).href),`fallback did not fetch archive/${n}`);
+    if (edition === 'unavailable') assert(requested.has(new URL('archive/manifest.json',app).href),'missing fallback manifest');
     if (archiveSnapshot && edition === 'unavailable') assert(!o.clocks.includes(archiveSnapshot.sources.find(s=>s.source==='cad').clock));
     const errors = (await send('/log',{type:'browser'})).filter(e=>e.level==='SEVERE');
     assert.deepEqual(errors,[], 'console errors: '+JSON.stringify(errors));

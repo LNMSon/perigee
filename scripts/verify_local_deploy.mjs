@@ -1,6 +1,6 @@
 // Offline except loopback. Every Git write, build output and mutation lives in a disposable directory.
 import assert from 'node:assert/strict';
-import {mkdtemp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {cp, mkdtemp, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -46,8 +46,15 @@ async function corrupt(dir,name,mutate) {
   await writeFile(join(dir,name),bytes); await writeFile(file,JSON.stringify(manifest));
 }
 try {
-  const candidate = resolve(process.argv[2] || join(root,'frontend/public/bundle'));
-  const remote=join(temp,'feed.git'), work=join(temp,'work'), dataDir=join(temp,'export'), dist=join(temp,'dist');
+  const exact = process.argv[2] === '--artifact-dir';
+  const candidate = resolve(exact ? process.argv[3] : process.argv[2] || join(root,'frontend/public/bundle'));
+  const dataDir=join(temp,'export'), dist=join(temp,'dist');
+  if (exact) {
+    // Regress an already exported edition without creating a commit or pushing even locally.
+    run(process.env.PYTHON || 'python',['-c','from pathlib import Path; from pipeline.publish import verify; import sys; verify(Path(sys.argv[1]), True)',candidate],{cwd:root});
+    await cp(candidate,dataDir,{recursive:true});
+  } else {
+  const remote=join(temp,'feed.git'), work=join(temp,'work');
   // Ignore caller git configuration and hooks, restrict transports to the local filesystem.
   const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_')));
   Object.assign(env,{GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_ALLOW_PROTOCOL:'file',PYTHONPATH:root,PYTHONDONTWRITEBYTECODE:'1'});
@@ -62,17 +69,19 @@ try {
   await mkdir(dataDir);
   for (const name of names) await writeFile(join(dataDir,name),git(['show',`${head}:${name}`],remote,'buffer'));
   console.log(`Published parentless ${head}; serving seven exported Git blobs`);
+  }
   const data=await serve(dataDir,true);
-  run('npm',['run','build','--','--outDir',dist],{cwd:join(root,'frontend'),env:{...process.env,VITE_LIVE_DATA_BASE_URL:data.href},stdio:'inherit'});
-  // Stand in for the allowlisted production data host without granting arbitrary network access.
+  const headers=[];
+  const app=await serve(dist,false,headers);
+  run('npm',['run','build','--','--outDir',dist],{cwd:join(root,'frontend'),env:{...process.env,VITE_PUBLIC_ORIGIN:app.origin,VITE_LIVE_DATA_BASE_URL:data.href},stdio:'inherit'});
   const policy = (await readFile(join(dist,'_headers'),'utf8')).replace('https://raw.githubusercontent.com',data.origin);
-  const app=await serve(dist,false,pagesHeaders(policy));
+  headers.push(...pagesHeaders(policy));
   await verifyRelease(app.href,data.href,dataDir);
   const archiveDir=join(dist,'archive');
   const archive=JSON.parse(await readFile(join(archiveDir,'snapshot.json'))), snapshot=JSON.parse(await readFile(join(dataDir,'snapshot.json')));
   await corrupt(dataDir,'trajectories.json',d=>{d.tracks[0].six_hour_jds=[];});
   await checkBrowser({app,data,snapshot:archive,edition:'archive'});
-  for(const name of ['trajectories.json','manifest.json']) await writeFile(join(dataDir,name),git(['show',`${head}:${name}`],remote,'buffer'));
+  for(const name of ['trajectories.json','manifest.json']) await cp(join(candidate,name),join(dataDir,name));
   // Rehash so a mere digest check could not reject this nested non-rendered field.
   await corrupt(dataDir,'risk_history.json',d=>{d.baselines.sentry.rows[0].ip=[];});
   await checkBrowser({app,data,snapshot:archive,edition:'archive'});

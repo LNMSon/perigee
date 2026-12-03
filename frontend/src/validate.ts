@@ -5,7 +5,7 @@ import { verifyVectors } from "./vectorContract";
 
 export function assertBundle(
   data: unknown,
-  edition: string,
+  edition: "bundle" | "archive",
 ): asserts data is BundleFiles {
   if (!hasShape(data)) throw Error("Invalid bundle schema");
   const snapshot = data["snapshot.json"];

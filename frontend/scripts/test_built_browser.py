@@ -19,6 +19,7 @@ DIST = Path(__file__).resolve().parents[1] / "dist"
 class Server(SimpleHTTPRequestHandler):
     overrides = {}
     served = []
+    requests = []
 
     def end_headers(self):
         # Each navigation is a different fixture scenario at the same URLs.
@@ -32,6 +33,7 @@ class Server(SimpleHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        self.requests.append(self.path)
         if self.path not in self.overrides:
             return super().do_GET()
         self.send_response(200)
@@ -70,6 +72,7 @@ def wait(fn):
 
 
 def run():
+    subprocess.run(["node", "scripts/test-display-contract.mjs"], cwd=DIST.parent, check=True)
     with contextlib.ExitStack() as stack:
         server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), Server))
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -127,32 +130,28 @@ def run():
         prefix = "/session/" + sid
         stack.callback(command, "DELETE", prefix)
 
-        def visit(expected, query=""):
-            start = len(Server.served)
-            expected_responses = {
-                (path, hashlib.sha256(body).hexdigest())
-                for path, body in Server.overrides.items()
-            }
+        def visit(edition, query=""):
+            start = len(Server.requests)
+            served_start = len(Server.served)
             command("POST", prefix + "/url", {"url": url + query})
-            text = lambda: command(
-                "POST",
-                prefix + "/execute/sync",
-                {"script": "return document.body.innerText", "args": []},
-            )
-            wait(lambda: expected in text())
-            if expected_responses:
-                delivered = set(Server.served[start:])
-                assert expected_responses <= delivered, (
-                    "Mutation not served during this navigation",
-                    expected_responses - delivered,
-                )
-                for path, sha in sorted(expected_responses):
-                    print(f"served {path} sha256={sha}")
-            return text()
+            def evaluate(script):
+                return command("POST", prefix + "/execute/sync", {"script": script, "args": []})
 
-        assert "22 encounters" in visit("this heuristic is not an impact probability")
-        print("valid: 22 encounters and visible review-priority thresholds")
-        for suffix, accepted in json.loads(
+            wait(lambda: evaluate("return document.querySelector('main')?.dataset.source") == edition)
+            paths = set(Server.requests[start:])
+            assert not any(path.endswith("/risk_history.json") for path in paths), paths
+            for path, body in Server.overrides.items():
+                if path.endswith("/manifest.json") or path in paths:
+                    assert (path, hashlib.sha256(body).hexdigest()) in Server.served[served_start:], path
+            if edition != "unavailable":
+                folder = "bundle" if edition == "capture" else edition
+                files = json.loads((DIST / folder / "manifest.json").read_bytes())["files"]
+                assert {f"/{folder}/{n}" for n in files if n != "risk_history.json"} <= paths
+            return evaluate("return document.body.innerText")
+
+        visit("capture")
+        print("valid: all five verified display members, no history request")
+        for suffix, _ in json.loads(
             (DIST.parents[1] / "pipeline/tests/receipt_queries.json").read_bytes()
         ):
 
@@ -163,14 +162,9 @@ def run():
 
             Server.overrides.clear()
             corrupt("bundle", "snapshot.json", query)
-            if accepted:
-                assert "22 encounters" in visit(
-                    "this heuristic is not an impact probability"
-                )
-            else:
-                assert "134 encounters" in visit("dated historical archive instead"), (
-                    suffix
-                )
+            # Even a semantically equivalent URL changes the exact legacy edition.
+            # The underlying vector validator is exercised separately, without the pin.
+            visit("archive")
         cases = json.loads(
             (DIST.parents[1] / "pipeline/tests/vector_mutations.json").read_bytes()
         )
@@ -184,25 +178,25 @@ def run():
 
             Server.overrides.clear()
             corrupt("bundle", member + ".json", change)
-            assert "134 encounters" in visit("dated historical archive instead"), path
+            visit("archive")
         for member, change in [
             ("ai_model_report", lambda d: d["labels"].reverse()),
             ("snapshot", lambda d: d["encounters"][0].update(v_rel=51)),
         ]:
             Server.overrides.clear()
             corrupt("bundle", member + ".json", change)
-            visit("No verified display projection", "?view=triage")
-            assert command(
-                "POST",
-                prefix + "/execute/sync",
-                {
-                    "script": """return [document.querySelector('main').dataset.source,document.querySelectorAll('.tw-reticle').length,document.querySelectorAll('[data-testid="triage-entry"]').length]""",
-                    "args": [],
-                },
-            ) == ["capture", 0, 22]
+            visit("archive", "?view=triage")
+        # Keep the approved manifest untouched: a same-length byte substitution
+        # must fail the member digest check rather than the manifest pin.
+        Server.overrides.clear()
+        report = (DIST / "bundle/ai_model_report.json").read_bytes()
+        altered = report.replace(b'"UMAP"', b'"FAKE"')
+        assert altered != report and len(altered) == len(report)
+        Server.overrides["/bundle/ai_model_report.json"] = altered
+        visit("archive", "?view=triage")
         Server.overrides.clear()
         corrupt("bundle", "snapshot.json", lambda d: d["encounters"][0].pop("priority"))
-        assert "134 encounters" in visit("dated historical archive instead")
+        visit("archive")
         print("rehashed missing priority: verified historical fallback")
         Server.overrides.clear()
         corrupt(
@@ -210,14 +204,14 @@ def run():
             "risk_history.json",
             lambda d: d["baselines"]["sentry"]["rows"][0].update(ip=[]),
         )
-        assert "134 encounters" in visit("dated historical archive instead")
+        visit("archive")
         print("rehashed nested non-rendered history: verified historical fallback")
         corrupt(
             "archive",
             "trajectories.json",
             lambda d: d["tracks"][0]["samples"][0].update(xyz_km=[1, 2]),
         )
-        text = visit("Evidence unavailable:")
+        text = visit("unavailable")
         assert "encounters" not in text and "Showing the independently" not in text
         print(
             "invalid operational and fallback: explicit unavailable state, no records"

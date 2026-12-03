@@ -21,33 +21,43 @@ async function fetchFile(base: string, name: string, signal: AbortSignal) {
   if (!response.ok) throw Error(`${name}: HTTP ${response.status}`);
   return response;
 }
+async function sha256(bytes: ArrayBuffer) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (n) => n.toString(16).padStart(2, "0")).join("");
+}
+const decoder = new TextDecoder("utf-8", { fatal: true });
+// Legacy v1 has no signed display receipt. These pins bind the complete
+// independently checked edition, not a history descriptor reusable with other rows.
+const manifests = {
+  bundle: "dff8b51b90e5eec8ae698f491b9084118ea6193cc64c7ceb0a75f1c1821abd87",
+  archive: "6a75dbd9fc250034cb929910c3565a289a341b63a2d65797bb794eae5d9c4b43",
+};
 async function readEdition(
   base: string,
   source: Edition,
   signal: AbortSignal,
 ): Promise<Evidence> {
-  const manifest: unknown = await (
-    await fetchFile(base, "manifest.json", signal)
-  ).json();
+  const edition = source === "archive" ? "archive" : "bundle";
+  const raw = await (await fetchFile(base, "manifest.json", signal)).arrayBuffer();
+  const manifest: unknown = JSON.parse(decoder.decode(raw));
   if (!isManifest(manifest)) throw Error("Invalid manifest");
+  if (await sha256(raw) !== manifests[edition]) throw Error("Unapproved edition manifest");
+  const { "risk_history.json": _history, ...display } = manifest.files;
   const entries = await Promise.all(
-    Object.entries(manifest.files).map(async ([name, expected]) => {
+    Object.entries(display).map(async ([name, expected]) => {
       const bytes = await (await fetchFile(base, name, signal)).arrayBuffer();
       if (bytes.byteLength !== expected.bytes)
         throw Error(`Byte count mismatch: ${name}`);
-      const hex = Array.from(
-        new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-        (n) => n.toString(16).padStart(2, "0"),
-      ).join("");
+      const hex = await sha256(bytes);
       if (hex !== expected.sha256) throw Error(`Digest mismatch: ${name}`);
       return [
         name,
-        JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
+        JSON.parse(decoder.decode(bytes)),
       ];
     }),
   );
   const bundle: unknown = Object.fromEntries(entries);
-  assertBundle(bundle, source === "archive" ? "archive" : "bundle");
+  assertBundle(bundle, edition);
   // This offline projection was built from these exact snapshots and report.
   // A different feed can still support the register, but not these coordinates.
   const projectionVerified =

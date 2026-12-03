@@ -27,12 +27,14 @@ export default defineConfig(({ mode }) => {
         load(id) {
           if (id !== "\0virtual:wire-validators") return;
           const compiler = new Ajv({ code: { source: true, esm: true } });
+          const { "risk_history.json": _history, ...display } = contract.BundleFiles.properties;
           compiler
             .addSchema(contract.Manifest, "Manifest")
-            .addSchema(contract.BundleFiles, "BundleFiles");
+            .addSchema({ ...contract.BundleFiles, properties: display,
+              required: Object.keys(display) }, "DisplayFiles");
           return standalone(compiler, {
             isManifest: "Manifest",
-            hasShape: "BundleFiles",
+            hasShape: "DisplayFiles",
           });
         },
         transformIndexHtml() {

@@ -237,7 +237,7 @@ export interface TrainedReport {
   proximity_baseline_rank_correlation: number;
 }
 export type ModelReport = TrainedReport | { schema: 1; status: "untrained" };
-export interface BundleFiles {
+export interface PublicationFiles {
   "snapshot.json": Snapshot;
   "trajectories.json": Trajectories;
   "sentry_watchlist.json": Watchlist;
@@ -245,7 +245,9 @@ export interface BundleFiles {
   "risk_history.json": RiskHistory;
   "ai_model_report.json": ModelReport;
 }
+/** Display consumers never receive the publisher's full revision baseline. */
+export type BundleFiles = Omit<PublicationFiles, "risk_history.json">;
 export interface Manifest {
   schema: 1;
-  files: { [K in keyof BundleFiles]: { bytes: number; sha256: string } };
+  files: { [K in keyof PublicationFiles]: { bytes: number; sha256: string } };
 }

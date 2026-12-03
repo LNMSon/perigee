@@ -65,7 +65,7 @@ const root = (name) =>
   schema(checker.getDeclaredTypeOfSymbol(exports.find((s) => s.name === name)));
 const text =
   JSON.stringify(
-    { Manifest: root("Manifest"), BundleFiles: root("BundleFiles") },
+    { Manifest: root("Manifest"), BundleFiles: root("PublicationFiles") },
     null,
     2,
   ) + "\n";
