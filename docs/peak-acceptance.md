@@ -1,5 +1,7 @@
 # Perigee: local release acceptance
 
+Historical measurements for `2c35047`. See the [rolling-publication repair](rolling-acceptance.md) for the current publisher/browser contract and matched follow-up measurements.
+
 **Decision:** retain the published model, projections, archive and feed. Ship the application separately after owner review. No new observations were acquired. This is a test of a retained NASA/JPL capture, not a test of continuous operation or predictive accuracy.
 
 The seven blobs in the audit export of `53cccd8fe35fc9524b0b6b3fd941414c7720a2d8` match `frontend/public/bundle` byte for byte. CAD acquisition: `2026-12-03T00:55:47.373002+00:00`; independent archive CAD acquisition: `2026-11-30T06:42:52.023064+00:00`. Editions and client-used bytes are verified separately from their age. `risk_history.json` (149,029 raw bytes) remains mandatory during full publisher/release verification and is not downloaded by the cold browser. A different legacy manifest requires a reviewed app pin; a newly published unapproved edition will not silently be displayed. No data-feed republication is needed for these changes.

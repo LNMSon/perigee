@@ -2,6 +2,8 @@
 
 The log1p-minutes + censor-indicator candidate lowered Davies–Bouldin (DB) in all three rolling folds, but reduced mean fold-median silhouette by **0.20405**, more than ten times the allowed **0.02** loss. The [pre-evaluation adoption rule](timing_protocol.md) requires all gates to pass. Do not regenerate the scoring model, projections, reports in delivered editions, or bundles. A lower DB is not sufficient reason to replace the model.
 
+**Prospective policy, not a change to this registration:** the historical ARI gate tested noninferiority (a loss up to 0.02). Before any future evaluation, register a minimum *positive* improvement in held-out inter-seed ARI (at least +0.01 in the equal-fold aggregate), together with meaningful separation improvement and a silhouette guard. Mere stability noninferiority cannot authorize replacement. The current retain decision and frozen protocol/results are unchanged.
+
 | Held-out window (row quantiles) | Intervals retained / eligible before group exclusion | Censored among retained | DB baseline → candidate | Silhouette baseline → candidate | Seed stability (ARI) baseline → candidate |
 |---|---:|---:|---:|---:|---:|
 | 40–60% | 1,690 / 1,764 | 1,203 | 5.0433 → 1.7224 | 0.3365 → 0.1578 | 0.9501 → 1.0000 |
