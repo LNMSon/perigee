@@ -15,6 +15,12 @@ export function checkReceipt(value: unknown, publication: string, files: Manifes
   const expected = { publication, model:report.scoring.sha256, cad:cad[0].sha256, clock:cad[0].clock, rows:snap.encounters.length };
   if (!value || typeof value!=='object' || Object.keys(value).length!==Object.keys(expected).length ||
       !Object.entries(expected).every(([key,v])=>(value as Record<string,unknown>)[key]===v)) throw Error('Display receipt mismatch');
+  const alerts = data['risk_alerts.json'];
+  const retained = alerts.history;
+  const changes = alerts.changes;
+  const suffix = changes.slice(-250);
+  if (changes.length > 0 && JSON.stringify(retained.slice(-suffix.length)) !== JSON.stringify(suffix))
+    throw Error('Sentry changes disagree with retained revision history');
   for (const r of snap.encounters) {
     const {total,tier,components} = r.priority;
     const diameter = r.diameter_km || r.sbdb?.diameter_km || r.h_diameters_km[1];

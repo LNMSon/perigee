@@ -1,8 +1,8 @@
 """Operational display v2: bind already verified bytes, without distributing history to clients."""
 from datetime import datetime
 from .config import AU, LD, ROOT, digest, load
-from .risk_diff import compact_cad, compact_sentry
-from .score_ai import infer, priority
+from .risk_diff import compact_sentry, encounter_pairs
+from .score_ai import infer, minutes, priority
 
 
 def receipt(files, docs):
@@ -25,12 +25,35 @@ def receipt(files, docs):
         if history['baselines'][name]['clock'] != sources[0]['clock']:
             raise ValueError('revision baseline clock mismatch')
     rows = snap['encounters']
+    cad_baseline = history['baselines']['cad']
     sentry = history['baselines']['sentry']['rows']
     listed = {s['des'] for s in sentry}
-    if (compact_cad(rows) != history['baselines']['cad']['rows'] or
-            history['baselines']['cad']['window'] != snap['window_jd_tdb'] or
+    previous_by_designation = {}
+    for previous in cad_baseline['rows']:
+        previous_by_designation.setdefault(previous['des'], []).append(previous)
+    current_by_designation = {}
+    for row in rows:
+        current_by_designation.setdefault(row['des'], []).append(row)
+    matched_cad = {}
+    for des, current_rows in current_by_designation.items():
+        pair_rows = [dict(row, uncertainty_min=minutes(row['t_sigma_f'])) for row in current_rows]
+        pairs = list(encounter_pairs(previous_by_designation.get(des, []), pair_rows))
+        if len(pairs) != len(current_rows):
+            raise ValueError('ambiguous revised CAD passage: ' + des)
+        for row, previous, _ in pairs:
+            stable_id, stable_jd = (previous['id'], previous['jd']) if previous else (row['id'], row['jd'])
+            matched_cad[stable_id] = dict(
+                id=stable_id, des=row['des'], jd=stable_jd, ld=row['ld'],
+                tier=row['priority']['tier'], uncertainty_min=row['uncertainty_min'],
+            )
+    current_cad = [matched_cad.get(row['id']) for row in cad_baseline['rows']]
+    alerts = docs['risk_alerts.json']
+    changes, retained = alerts['changes'], history['alerts']
+    if (len(rows) != len(cad_baseline['rows']) or current_cad != cad_baseline['rows'] or
+            cad_baseline['window'] != snap['window_jd_tdb'] or
             len(sentry) != watch['count'] or compact_sentry(watch['entries']) != sentry[:25] or
-            docs['risk_alerts.json']['history'] != history['alerts']):
+            alerts['history'] != retained or
+            (changes and retained[-min(len(changes), 250):] != changes[-250:])):
         raise ValueError('display inconsistent with publisher history')
     for row in rows:
         if (row['id'] != f"{row['des']}@{row['jd']}" or
